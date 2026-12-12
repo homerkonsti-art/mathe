@@ -46,7 +46,6 @@ body{background:radial-gradient(ellipse at 50% 120%,#3b2a7a 0%,#1a1a52 38%,#0d13
 <div class="stars" id="stars"></div>
 <div class="top">
   <div class="chap">✨ <span>Magisches Dreieck</span> von Herrn Paunovic</div>
-  <button class="btn fsb" id="fs" aria-label="Vollbild">⛶</button>
 </div>
 <div class="wrap">
   <div class="stage"><svg id="tri" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
@@ -55,10 +54,8 @@ body{background:radial-gradient(ellipse at 50% 120%,#3b2a7a 0%,#1a1a52 38%,#0d13
     <div class="val" id="vb">β = <span class="n">?</span></div>
     <div class="val q" id="vg">γ = <span class="n">?</span></div>
   </div>
-  <div class="calc" id="calc"></div>
   <div class="ctrl">
     <button class="btn main" id="btn-generate">✨ Neues Dreieck</button>
-    <button class="btn pink" id="btn-solve" disabled>🔓 Lösung zeigen</button>
   </div>
 </div>
 <script>
@@ -80,7 +77,7 @@ const NS='http://www.w3.org/2000/svg';
 const svg=document.getElementById('tri');
 const $=id=>document.getElementById(id);
 const YEL='#ffd23f', PNK='#ff6b9d';
-let cur=null, busy=false, solved=false;
+let cur=null, busy=false;
 
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
@@ -154,39 +151,18 @@ function setVals(angles, showGamma){
 }
 
 function startAnimation(){
-  if(busy) return; busy=true; solved=false;
-  $('btn-solve').disabled=true; $('btn-generate').disabled=true;
-  $('calc').classList.remove('show');
+  if(busy) return; busy=true;
+  $('btn-generate').disabled=true;
   let counter=0; const maxIterations=15, speed=100;
   const iv=setInterval(()=>{
     const r=generateRandomAngles(); draw(r,false,false); setVals(r,false); counter++;
     if(counter>=maxIterations){clearInterval(iv); cur=r; busy=false;
-      $('btn-solve').disabled=false; $('btn-generate').disabled=false;
+      $('btn-generate').disabled=false;
       ['va','vb'].forEach(id=>{const e=$(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');});}
   },speed);
 }
 
-function showSolution(){
-  if(!cur||busy||solved) return; solved=true;
-  draw(cur,true,false); setVals(cur,true);
-  const e=$('vg'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
-  $('calc').textContent=`γ = 180° − ${cur[0]}° − ${cur[1]}° = ${cur[2]}°`;
-  $('calc').classList.add('show');
-  $('btn-solve').disabled=true;
-  const r=e.getBoundingClientRect();
-  for(let i=0;i<14;i++){const s=document.createElement('div');s.className='spark';s.textContent=['✨','⭐','💫'][i%3];
-    s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';
-    const a=Math.random()*Math.PI*2,dd=90+Math.random()*120;s.style.setProperty('--dx',Math.cos(a)*dd+'px');s.style.setProperty('--dy',Math.sin(a)*dd+'px');
-    document.body.appendChild(s);setTimeout(()=>s.remove(),1100);}
-}
-
 $('btn-generate').onclick=startAnimation;
-$('btn-solve').onclick=showSolution;
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();startAnimation();}
-  else if(e.key==='l'||e.key==='L'){showSolution();} else if(e.key==='f'||e.key==='F'){toggleFS();}});
-function toggleFS(){const de=document.documentElement;try{const on=document.fullscreenElement||document.webkitFullscreenElement;
-  if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{(de.requestFullscreen||de.webkitRequestFullscreen).call(de);}}catch(e){}}
-(function(){const de=document.documentElement;if(!(de.requestFullscreen||de.webkitRequestFullscreen))$('fs').style.display='none';$('fs').onclick=toggleFS;})();
 
 // Startbild: Beispieldreieck, Werte verdeckt
 draw([60,60,60],false,true);
