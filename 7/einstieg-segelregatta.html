@@ -30,7 +30,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .dots{display:flex;gap:8px;background:rgba(9,12,32,.7);border-radius:999px;padding:10px 14px}
 .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);transition:.3s}
 .dot.on{background:var(--acc);transform:scale(1.25)}
-.dot.lock{background:transparent;border:2px solid rgba(255,255,255,.35)}
 .card{position:fixed;right:16px;top:76px;width:min(470px,40vw);max-height:calc(100% - 170px);overflow:auto;background:#fffaf0;color:#1d2433;border-radius:22px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:4;display:none;transform:rotate(.6deg)}
 .card.show{display:block;animation:pop .6s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{opacity:0;transform:translateY(30px) rotate(.6deg) scale(.96)}to{opacity:1;transform:rotate(.6deg)}}
@@ -47,11 +46,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .note.best{outline:4px solid #18b38a}
 .note.best::after{content:"⭐";position:absolute;right:-12px;top:-14px;font-size:22px}
 .card .tip{font-size:13px;color:#8a8fa3;margin-top:8px}
-.lockbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:7;background:rgba(9,12,32,.86);text-align:center;padding:20px}
-.lockbox.show{display:flex}
-.lockbox .big{font-size:clamp(70px,10vw,140px)}
-.lockbox h3{font-size:clamp(26px,3.4vw,48px);margin:8px 0}
-.lockbox p{color:var(--mut);font-size:clamp(16px,1.7vw,24px);margin:4px 0 22px}
 .panel{position:fixed;right:16px;top:76px;width:min(520px,42vw);background:rgba(9,12,32,.86);border-radius:20px;padding:16px 20px;z-index:4;display:none;font-size:clamp(17px,1.65vw,25px);font-weight:700;line-height:1.4;border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .panel.show{display:block;animation:pop .5s ease-out}
 .panel .h{font-weight:900;color:var(--ok);font-size:clamp(15px,1.3vw,19px);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
@@ -60,6 +54,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .panel .y{color:var(--acc)}.panel .p{color:var(--pink)}.panel .b{color:var(--acc2)}.panel .g{color:var(--ok)}
 .panel .big{font-size:1.25em;font-weight:900}
+.steps{display:flex;align-items:center;gap:6px;background:rgba(9,12,32,.7);border-radius:999px;padding:8px 14px;min-height:32px}
+.steps .seg{width:24px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+.steps .seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);border-radius:5px}
+.steps .seg.done i{width:100%}
+.steps .lab{font-weight:900;font-size:15px;color:#e3e8ff;margin-left:4px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -68,8 +67,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 <div class="cap" id="cap"></div>
 <div class="card" id="card"></div>
 <div class="panel" id="panel"></div>
-<div class="lockbox" id="lock"><div class="big">🔒</div><h3>Auflösung</h3><p>Erst am Ende der Stunde aufdecken –<br>dann prüfen wir eure Vermutungen!</p><button class="btn main" id="unlock">🔓 Jetzt auflösen</button><p></p><button class="btn" id="lockBack">◀ Zurück zur Frage</button></div>
-<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><button class="btn main" id="next">Weiter ▶</button></div>
+<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><div class="steps" id="steps"></div><button class="btn main" id="next">Weiter ▶</button></div>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
@@ -87,6 +85,12 @@ function arcLine(cx,cy,r,a0,a1){const x0=cx+r*Math.cos(rad(a0)),y0=cy-r*Math.sin
 function defs(){return el('defs',{});}
 function grad(d,id,stops,x2='0',y2='1'){const g=el('linearGradient',{id,x1:'0',y1:'0',x2,y2},d);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g));return g;}
 function rgrad(d,id,stops){const g=el('radialGradient',{id},d);stops.forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op==null?1:op},g));return g;}
+function textW(s,fs){const t=el('text',{x:-999,y:-999,'font-size':fs,'font-weight':900,'font-family':'Nunito,system-ui,sans-serif'});t.textContent=s;const w=t.getBBox().width;t.remove();return w;}
+// Beschriftung ganz im Winkelbogen: Abstand d vom Scheitel und nötiger Bogenradius R
+function labelFit(sweep,s,fs){const w=textW(s,fs),hh=0.74*fs,rho=Math.hypot(w,hh)/2,m=Math.max(4,0.12*fs);
+  const half=rad(Math.min(sweep,178)/2);const d=Math.max(rho+m,(rho+m)/Math.sin(half));return {d,R:d+rho+m+3,rho,m};}
+// Text mit Mittelpunkt (x,y) – sitzt optisch mittig
+function ctext(s,x,y,fs,attrs,parent){return txt(s,Object.assign({x,y:y+0.36*fs,'text-anchor':'middle','font-size':fs,'font-weight':900,fill:'#1d2433'},attrs||{}),parent);}
 // ---------- Szenen-Inhalt ----------
 // ===== Einstieg 4.3: Segelregatta – Wende an der Boje =====
 window.UNIT='°';
@@ -114,7 +118,7 @@ function boatTop(parent){const g=el('g',{},parent);
   el('line',{x1:4,y1:0,x2:-24,y2:-20,stroke:'#ff5d73','stroke-width':5,'stroke-linecap':'round'},g);
   el('circle',{cx:4,cy:0,r:4,fill:'#1d2433'},g);return g;}
 const SCENES=[
-{chap:'⛵ <span>Segelregatta</span> auf dem See',cap:'Segelregatta! Die Boote fahren einen <b>Dreieckskurs</b>: einmal um drei Bojen herum. Wer zuerst wieder am Start ist, gewinnt.',
+{chap:'⛵ <span>Segelregatta</span> auf dem See',dur:1.4,cap:'Segelregatta! Die Boote fahren einen <b>Dreieckskurs</b>: einmal um drei Bojen herum. Wer zuerst wieder am Start ist, gewinnt.',
  enter(){const d=defs();grad(d,'sky',[[0,'#7cc6ff'],[1,'#e6f6ff']]);el('rect',{x:-200,y:-100,width:2000,height:620,fill:'url(#sky)'});
   rgrad(d,'sg',[[0,'#fffbe0',1],[1,'#fff3b0',0]]);el('circle',{cx:1250,cy:140,r:150,fill:'url(#sg)'});el('circle',{cx:1250,cy:140,r:55,fill:'#fff3b0'});
   const clouds=el('g',{});[[200,140,1],[700,90,.8],[1050,200,.7]].forEach(([x,y,s])=>{const c=el('g',{transform:`translate(${x},${y}) scale(${s})`},clouds);[[0,0,60],[50,-20,50],[100,0,55],[50,15,60]].forEach(([a,b,r])=>el('circle',{cx:a,cy:b,r,fill:'#fff',opacity:.9},c));});
@@ -128,7 +132,7 @@ const SCENES=[
   return t=>{clouds.setAttribute('transform',`translate(${(t*8)%300},0)`);waves.setAttribute('transform',`translate(${-(t*12)%60},0)`);
     buoys.forEach((b,i)=>{const [x,y]=[[300,640],[1250,610],[820,560]][i];b.setAttribute('transform',`translate(${x},${y+3*Math.sin(t*1.5+i)}) rotate(${3*Math.sin(t*1.2+i)})`);});
     boats.forEach((b,i)=>{const s=[1,.8,.6][i],x0=[600,1000,250][i],y=[700,660,600][i],v=[22,15,11][i];b.setAttribute('transform',`translate(${((x0+t*v)%1900)-150},${y+4*Math.sin(t*1.3+i)}) rotate(${2*Math.sin(t+i)}) scale(${s})`);});};}},
-{chap:'🛰️ Der Kurs <span>von oben</span>',cap:'Von oben sieht man: An jeder Boje muss Lea ihr Boot <b>drehen</b> – um den <b style="color:#ff6b9d">Winkel außen am Dreieck</b>.',
+{chap:'🛰️ Der Kurs <span>von oben</span>',dur:15,cap:'Von oben sieht man: An jeder Boje muss Lea ihr Boot <b>drehen</b> – um den <b style="color:#ff6b9d">Winkel außen am Dreieck</b>.',
  enter(){const d=defs();const w=water(d);const {A,B,C}=tri(400,690,700);
   el('path',{d:`M${A.x},${A.y} L${B.x},${B.y} L${C.x},${C.y}Z`,fill:'none',stroke:'#fff','stroke-width':4,'stroke-dasharray':'14 12',opacity:.6});
   const turns=[{P:B,a0:0,a1:115},{P:C,a0:115,a1:230},{P:A,a0:230,a1:360}].map(o=>{
@@ -151,14 +155,14 @@ const SCENES=[
       o.ext.setAttribute('opacity',p>0?.8:0);o.p.setAttribute('d',p>0?arcPath(o.P.x,o.P.y,70,o.a0,o.a0+(o.a1-o.a0)*ease(p)):'');});
     if(tc<0.05)pts=[];pts.push(`${pos.x.toFixed(1)},${pos.y.toFixed(1)}`);if(pts.length>160)pts.shift();trail.setAttribute('points',pts.join(' '));
     boat.setAttribute('transform',`translate(${pos.x},${pos.y}) rotate(${-h})`);};}},
-{chap:'🤔 Die <span>Frage</span> der Stunde',
+{chap:'🤔 Die <span>Frage</span> der Stunde',dur:1,
  card:`<h2>Die Frage der Stunde</h2><div class="q">Lea kommt von Boje B. Um wie viel Grad muss sie an <span style="color:#3ddc97">Boje C</span> drehen, damit sie genau auf Boje A zufährt?</div>
   <div class="bonus">🔄 Bonus: Um wie viel Grad dreht sich das Boot insgesamt, bis es nach einer ganzen Runde wieder in Startrichtung fährt?</div>
   <div class="gl">✍️ Eure Vermutungen (Drehung an C)</div>
   <div class="guess" id="gform"><input id="gin" inputmode="decimal" placeholder="z. B. 90" aria-label="Vermutung"><button class="btn" id="gadd">+ dazu</button></div>
   <div class="notes" id="notes"></div><div class="tip">Zettel antippen = löschen</div>`,
  enter(){return course(false);}},
-{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,
+{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,dur:[1,2.2,2.4],
  panel:`<div class="h">Auflösung</div>
   <div class="line show">Innenwinkel bei C: <span class="g">γ</span> = 180° − 50° − 65° = <span class="g">65°</span></div>
   <div class="line show">Drehung an C = 180° − 65° = <span class="p big">115°</span></div>
@@ -166,30 +170,102 @@ const SCENES=[
   <div class="line" id="l2">Bonus: 130° + 115° + 115° = <span class="b big">360°</span> – einmal ganz herum! 🔄</div>`,
  onSub(s){$('l1').classList.toggle('show',s>=1);$('l2').classList.toggle('show',s>=2);},
  enter(){const tk=course(true);setTimeout(()=>{const p=$('panel');if(p)p.insertAdjacentHTML('beforeend',guessSummary(115));},50);return tk;}},
+{chap:'🤖 Und was bringt uns das <span>heute</span>?',subs:2,dur:[8.7,10.5,11.8],
+ panel:`<div class="h">Und heute?</div>
+  <div class="line show">Drohnen, Mähroboter und Figuren in Computerspielen werden genau so <span class="b">programmiert</span>: An jeder Ecke drehen sie sich um den <span class="p">Außenwinkel</span>.</div>
+  <div class="code" id="c0"><div class="blk ev">wenn Start angeklickt</div><div class="blk lp">wiederhole <b>3</b>-mal</div><div class="blk mv in">fliege 300 Schritte</div><div class="blk tu in">drehe dich um <b>120°</b> ↺</div></div>
+  <div class="code" id="c1" style="display:none"><div class="blk ev">wenn Start angeklickt</div><div class="blk lp">wiederhole <b>4</b>-mal</div><div class="blk mv in">fliege 260 Schritte</div><div class="blk tu in">drehe dich um <b>90°</b> ↺</div></div>
+  <div class="code" id="c2" style="display:none"><div class="blk ev">wenn Start angeklickt</div><div class="blk lp">wiederhole <b>6</b>-mal</div><div class="blk mv in">fliege 160 Schritte</div><div class="blk tu in">drehe dich um <b>60°</b> ↺</div></div>
+  <div class="line" id="h2">🔄 Egal welches Vieleck: Nach einer Runde hat sich die Drohne insgesamt um <span class="y big">360°</span> gedreht – genau wie Lea beim Segeln!</div>`,
+ onSub(s){['c0','c1','c2'].forEach((id,i)=>{$(id).style.display=i===s?'block':'none';});$('h2').classList.toggle('show',s>=2);},
+ enter(){return droneScene();}},
 ];
+// ---------- Drohnen-Szene ----------
+(function(){const st=document.createElement('style');st.textContent=`.panel .code{margin:10px 0 6px;font-size:.82em}
+.panel .blk{display:block;width:fit-content;padding:6px 14px;margin:3px 0;border-radius:10px;color:#fff;font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.panel .blk.in{margin-left:26px}.panel .blk.ev{background:#e6a100;border-radius:16px 16px 10px 10px}.panel .blk.lp{background:#e08a00}
+.panel .blk.mv{background:#4c7bff}.panel .blk.tu{background:#d94fa0}.panel .blk b{color:#fff;background:rgba(255,255,255,.22);padding:0 6px;border-radius:6px}`;document.head.appendChild(st);})();
+function droneShape(parent){const g=el('g',{},parent);
+  const sh=el('g',{transform:'translate(14,18)',opacity:.35},g);
+  el('rect',{x:-26,y:-26,width:52,height:52,rx:16,fill:'#000'},sh);
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>el('line',{x1:0,y1:0,x2:a*44,y2:b*44,stroke:'#2a3350','stroke-width':9,'stroke-linecap':'round'},g));
+  const rot=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],i)=>{const r=el('g',{transform:`translate(${a*44},${b*44})`},g);
+    el('circle',{r:24,fill:'#9fd8ff',opacity:.18,stroke:'#9fd8ff','stroke-width':2},r);const bl=el('g',{},r);
+    el('rect',{x:-22,y:-3,width:44,height:6,rx:3,fill:'#e8f3ff',opacity:.85},bl);el('circle',{r:5,fill:'#2a3350'},r);rot.push([bl,i%2?1:-1]);});
+  el('rect',{x:-24,y:-24,width:48,height:48,rx:14,fill:'#ffffff',stroke:'#2a3350','stroke-width':3},g);
+  el('circle',{cx:14,cy:0,r:7,fill:'#4cc9f0'},g);el('circle',{cx:-12,cy:-10,r:4,fill:'#ff6b9d'},g);el('circle',{cx:-12,cy:10,r:4,fill:'#3ddc97'},g);
+  return {g,rot};}
+function droneScene(){
+  const d=defs();
+  grad(d,'arena',[[0,'#0b1430'],[1,'#121c45']]);el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'url(#arena)'});
+  const grid=el('g',{opacity:.35});for(let x=-200;x<=1800;x+=80)el('line',{x1:x,y1:-100,x2:x,y2:1000,stroke:'#3b4f9a','stroke-width':1.5},grid);for(let y=-100;y<=1000;y+=80)el('line',{x1:-200,y1:y,x2:1800,y2:y,stroke:'#3b4f9a','stroke-width':1.5},grid);
+  const glowF=el('filter',{id:'glw',x:'-50%',y:'-50%',width:'200%',height:'200%'},d);el('feGaussianBlur',{stdDeviation:6},glowF);
+  const SH=[{n:3,L:300,c:'#ffd23f'},{n:4,L:260,c:'#4cc9f0'},{n:6,L:160,c:'#3ddc97'}];
+  const layer=el('g',{});
+  const hud=el('g',{transform:'translate(250,120)'});
+  el('rect',{x:0,y:0,width:470,height:64,rx:16,fill:'rgba(9,12,32,.85)',stroke:'rgba(255,255,255,.16)'},hud);
+  const hudT=txt('',{x:22,y:43,'font-size':30,'font-weight':900,fill:'#eef2ff'},hud);
+  const dr=droneShape(svg);
+  let lastSub=-1,ts=0,plan=null,cur=null;
+  function setup(k){const S=SH[k],ext=360/S.n,v=150,tt=0.9;
+    // wie eine Schildkröte: Start unten links, erst nach rechts, an jeder Ecke Linksdrehung um den Außenwinkel
+    let P=[{x:0,y:0}];for(let i=0;i<S.n-1;i++){const q=P[i],hh=i*ext;P.push({x:q.x+S.L*Math.cos(rad(hh)),y:q.y-S.L*Math.sin(rad(hh))});}
+    const mx=P.reduce((a,p)=>a+p.x,0)/S.n,my=P.reduce((a,p)=>a+p.y,0)/S.n;
+    const pts=P.map(p=>({x:p.x-mx+540,y:p.y-my+530}));
+    while(layer.firstChild)layer.removeChild(layer.firstChild);
+    const seq=[];let T=0,h=0;for(let i=0;i<S.n;i++){const A=pts[i],B=pts[(i+1)%S.n];seq.push({t:'m',A,B,h,t0:T,t1:T+S.L/v});T+=S.L/v;seq.push({t:'r',P:B,h0:h,h1:h+ext,t0:T,t1:T+tt,i});T+=tt;h+=ext;}
+    const fit=labelFit(ext,Math.round(ext)+'°',26),RR=Math.max(fit.R,74);
+    const turns=seq.filter(q=>q.t==='r').map(q=>{const ex=el('line',{x1:q.P.x,y1:q.P.y,x2:q.P.x+(RR+40)*Math.cos(rad(q.h0)),y2:q.P.y-(RR+40)*Math.sin(rad(q.h0)),stroke:'#fff','stroke-width':3,'stroke-dasharray':'8 8',opacity:0},layer);
+      const w=el('path',{d:'',fill:'#ff6b9d',opacity:.9,stroke:'#fff','stroke-width':2},layer);const m=q.h0+ext/2;
+      const lt=ctext(Math.round(ext)+'°',q.P.x+fit.d*Math.cos(rad(m)),q.P.y-fit.d*Math.sin(rad(m)),26,{fill:'#fff',opacity:0},layer);return {q,ex,w,lt};});
+    const trailGlow=el('polyline',{points:'',fill:'none',stroke:S.c,'stroke-width':16,opacity:.45,filter:'url(#glw)','stroke-linecap':'round','stroke-linejoin':'round'},layer);
+    const trail=el('polyline',{points:'',fill:'none',stroke:S.c,'stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'},layer);
+    pts.forEach(p=>{el('circle',{cx:p.x,cy:p.y,r:30,fill:'none',stroke:S.c,'stroke-width':4,opacity:.55},layer);});
+    layer.appendChild(trailGlow);layer.appendChild(trail);turns.forEach(o=>{layer.appendChild(o.w);layer.appendChild(o.lt);});
+    plan={S,ext,seq,T,turns,trail,trailGlow,pts,RR};}
+  return (t,sub)=>{
+    if(sub!==lastSub){lastSub=sub;ts=t;setup(Math.min(sub,2));}
+    const st=t-ts, loopT=plan.T+2.5, tc=st%loopT;
+    grid.setAttribute('transform',`translate(0,${(t*12)%80})`);
+    let pos=plan.pts[0],h=0,turned=0;const vis=[plan.pts[0]];
+    for(const q of plan.seq){if(tc>=q.t1){if(q.t==='m'){pos=q.B;vis.push(q.B);}else{h=q.h1;turned+=plan.ext;}}
+      else if(tc>=q.t0){const p=(tc-q.t0)/(q.t1-q.t0);if(q.t==='m'){pos={x:q.A.x+(q.B.x-q.A.x)*p,y:q.A.y+(q.B.y-q.A.y)*p};h=q.h;vis.push(pos);}else{h=q.h0+plan.ext*ease(p);turned+=plan.ext*ease(p);pos=q.P;}break;}}
+    const ptsStr=vis.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');plan.trail.setAttribute('points',ptsStr);plan.trailGlow.setAttribute('points',ptsStr);
+    plan.turns.forEach(o=>{const p=clamp01((tc-o.q.t0)/(o.q.t1-o.q.t0));o.ex.setAttribute('opacity',p>0?.8:0);
+      o.w.setAttribute('d',p>0?arcPath(o.q.P.x,o.q.P.y,plan.RR,o.q.h0,o.q.h0+plan.ext*ease(p)):'');o.lt.setAttribute('opacity',p>0.85?1:0);});
+    if(tc>=plan.T){const g=ease(clamp01((tc-plan.T)/0.8));pos={x:plan.pts[0].x+Math.min(150,plan.S.L*0.8)*g,y:plan.pts[0].y};} // fährt am Ende ein Stück weiter, damit der letzte Winkel sichtbar ist
+    dr.g.setAttribute('transform',`translate(${pos.x},${pos.y}) rotate(${-h})`);
+    dr.rot.forEach(([b,dirn],i)=>b.setAttribute('transform',`rotate(${dirn*t*1400+i*40})`));
+    const done=tc>=plan.T;hudT.textContent=`↺ gedreht: ${Math.round(turned)}°`+(done?'  🎉':'');
+    hudT.setAttribute('fill',done?'#ffd23f':'#eef2ff');};}
+
 function course(solve){const d=defs();const w=water(d);const {A,B,C}=tri(235,700,600);
   el('path',{d:`M${A.x},${A.y} L${B.x},${B.y} L${C.x},${C.y}Z`,fill:'#ffffff',opacity:.08});
   el('path',{d:`M${A.x},${A.y} L${B.x},${B.y} L${C.x},${C.y}Z`,fill:'none',stroke:'#fff','stroke-width':4,'stroke-dasharray':'14 12',opacity:.8});
-  const r=78;
-  const aA=el('path',{d:arcPath(A.x,A.y,r,0,50),fill:'#ffd23f',stroke:'#c98a00','stroke-width':2});
-  const aB=el('path',{d:arcPath(B.x,B.y,r,115,180),fill:'#ffd23f',stroke:'#c98a00','stroke-width':2});
-  const lab=(s,x,y,c,fs)=>txt(s,{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-size':fs||28,'font-weight':900,fill:c||'#1d2433'});
-  lab('50°',A.x+54*Math.cos(rad(25)),A.y-54*Math.sin(rad(25)));lab('65°',B.x+54*Math.cos(rad(147.5)),B.y-54*Math.sin(rad(147.5)));
+  const r=82; // Radius der Kopien von α und β (Teil 2)
+  const fA=labelFit(50,'50°',28),fB=labelFit(65,'65°',28),RA=Math.max(fA.R,fB.R);
+  const aA=el('path',{d:arcPath(A.x,A.y,RA,0,50),fill:'#ffd23f',stroke:'#c98a00','stroke-width':2});
+  const aB=el('path',{d:arcPath(B.x,B.y,RA,115,180),fill:'#ffd23f',stroke:'#c98a00','stroke-width':2});
+  const lab=(s,x,y,c,fs)=>ctext(s,x,y,fs||28,{fill:c||'#1d2433'});
+  lab('50°',A.x+fA.d*Math.cos(rad(25)),A.y-fA.d*Math.sin(rad(25)));lab('65°',B.x+fB.d*Math.cos(rad(147.5)),B.y-fB.d*Math.sin(rad(147.5)));
   // Verlängerung von BC über C hinaus
   el('line',{x1:C.x,y1:C.y,x2:C.x+190*Math.cos(rad(115)),y2:C.y-190*Math.sin(rad(115)),stroke:'#fff','stroke-width':4,'stroke-dasharray':'10 9'});
-  const tC=el('path',{d:arcPath(C.x,C.y,r+12,115,230),fill:'#ff6b9d',stroke:'#c2185b','stroke-width':2,opacity:.9});
-  const q=solve?lab('115°',C.x+128*Math.cos(rad(172.5)),C.y-128*Math.sin(rad(172.5)),'#fff',30):lab('?',C.x+62*Math.cos(rad(172.5)),C.y-62*Math.sin(rad(172.5)),'#fff',44);
+  // Außenwinkel an C: Beschriftung außerhalb der Kopien (Radius r), aber ganz im Bogen
+  const f115=labelFit(115,'115°',30),dC=Math.max(f115.d,r+f115.rho+f115.m+2),RC=dC+f115.rho+f115.m+4;
+  const tC=el('path',{d:arcPath(C.x,C.y,RC,115,230),fill:'#ff6b9d',stroke:'#c2185b','stroke-width':2,opacity:.9});
+  const q=solve?lab('115°',C.x+dC*Math.cos(rad(172.5)),C.y-dC*Math.sin(rad(172.5)),'#fff',30):lab('?',C.x+dC*Math.cos(rad(172.5)),C.y-dC*Math.sin(rad(172.5)),'#fff',46);
   if(solve){q.setAttribute('stroke','#c2185b');q.setAttribute('stroke-width',6);q.setAttribute('paint-order','stroke');}
   // Innenwinkel bei C (nur Lösung)
-  const gC=el('path',{d:arcPath(C.x,C.y,52,230,295),fill:'#3ddc97',opacity:0,stroke:'#18b38a','stroke-width':2});
-  const gL=lab('65°',C.x+34*Math.cos(rad(262.5)),C.y-34*Math.sin(rad(262.5)),'#06301f',20);gL.setAttribute('opacity',0);
+  const fG=labelFit(65,'65°',20);
+  const gC=el('path',{d:arcPath(C.x,C.y,fG.R,230,295),fill:'#3ddc97',opacity:0,stroke:'#18b38a','stroke-width':2});
+  const gL=lab('65°',C.x+fG.d*Math.cos(rad(262.5)),C.y-fG.d*Math.sin(rad(262.5)),'#06301f',20);gL.setAttribute('opacity',0);
   [['A',A],['B',B],['C',C]].forEach(([k,P])=>buoyTop(P.x,P.y,BCOL[k],k));
-  const boat=boatTop(svg);boat.setAttribute('transform',`translate(${C.x+60*Math.cos(rad(295))},${C.y-60*Math.sin(rad(295))}) rotate(-115)`);
+  const boat=boatTop(svg);boat.setAttribute('transform',`translate(${C.x+(fG.R+44)*Math.cos(rad(295))},${C.y-(fG.R+44)*Math.sin(rad(295))}) rotate(-115)`);
   // Lösung: bewegliche Kopien von α und β, Parallele durch C, Bonus-Kreis
   let mA,mB,par,ring,ringT;
   if(solve){par=el('line',{x1:C.x-260,y1:C.y,x2:C.x+260,y2:C.y,stroke:'#4cc9f0','stroke-width':4,'stroke-dasharray':'12 10',opacity:0});
     mA=el('path',{d:'',fill:'#ffd23f',stroke:'#fff','stroke-width':2,opacity:0});mB=el('path',{d:'',fill:'#ffe9a0',stroke:'#fff','stroke-width':2,opacity:0});
-    var mAl=lab('50°',0,0,'#1d2433',22),mBl=lab('65°',0,0,'#1d2433',22);mAl.setAttribute('opacity',0);mBl.setAttribute('opacity',0);
+    var mAl=lab('50°',0,0,'#1d2433',22),mBl=lab('65°',0,0,'#1d2433',22),cA=labelFit(50,'50°',22),cB=labelFit(65,'65°',22);mAl.setAttribute('opacity',0);mBl.setAttribute('opacity',0);
     ring=el('g',{opacity:0});ringT=txt('360°',{x:0,y:0,'text-anchor':'middle','dominant-baseline':'middle','font-size':34,'font-weight':900,fill:'#fff',stroke:'#0f4d80','stroke-width':6,'paint-order':'stroke'},ring);}
   const M={x:(A.x+C.x)/2,y:(A.y+C.y)/2};
   let lastSub=-1,ts=0;
@@ -200,29 +276,29 @@ function course(solve){const d=defs();const w=water(d);const {A,B,C}=tri(235,700
     const pg=clamp01(t/1);gC.setAttribute('opacity',.9*pg);gL.setAttribute('opacity',pg);
     if(sub>=1){const e=ease(clamp01(st/2.2));par.setAttribute('opacity',Math.min(1,e*3));
       // β: Verschiebung von B nach C
-      const bx=B.x+(C.x-B.x)*e,by=B.y+(C.y-B.y)*e;mB.setAttribute('d',arcPath(bx,by,r-6,115,180));mB.setAttribute('opacity',.95);
+      const bx=B.x+(C.x-B.x)*e,by=B.y+(C.y-B.y)*e;mB.setAttribute('d',arcPath(bx,by,r,115,180));mB.setAttribute('opacity',.95);
       // α: Drehung um M um 180°
       const ph=Math.PI*e,dx=A.x-M.x,dy=A.y-M.y;const ax=M.x+dx*Math.cos(ph)+dy*Math.sin(ph),ay=M.y-dx*Math.sin(ph)+dy*Math.cos(ph);
-      mA.setAttribute('d',arcPath(ax,ay,r-6,0+180*e,50+180*e));mA.setAttribute('opacity',.95);
-      const la=25+180*e,lbb=147.5;mAl.setAttribute('x',ax+48*Math.cos(rad(la)));mAl.setAttribute('y',ay-48*Math.sin(rad(la)));mAl.setAttribute('opacity',1);
-      mBl.setAttribute('x',bx+48*Math.cos(rad(lbb)));mBl.setAttribute('y',by-48*Math.sin(rad(lbb)));mBl.setAttribute('opacity',1);}
+      mA.setAttribute('d',arcPath(ax,ay,r,0+180*e,50+180*e));mA.setAttribute('opacity',.95);
+      const la=25+180*e,lbb=147.5;mAl.setAttribute('x',ax+cA.d*Math.cos(rad(la)));mAl.setAttribute('y',ay-cA.d*Math.sin(rad(la))+0.36*22);mAl.setAttribute('opacity',1);
+      mBl.setAttribute('x',bx+cB.d*Math.cos(rad(lbb)));mBl.setAttribute('y',by-cB.d*Math.sin(rad(lbb))+0.36*22);mBl.setAttribute('opacity',1);}
     else{if(mA){mA.setAttribute('opacity',0);mB.setAttribute('opacity',0);par.setAttribute('opacity',0);mAl.setAttribute('opacity',0);mBl.setAttribute('opacity',0);}}
     if(sub>=2){const e=ease(clamp01(st/2.4));const Z={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3+30};
       while(ring.childNodes.length>1)ring.removeChild(ring.firstChild);
       [[A,230,360,'130°'],[B,0,115,'115°'],[C,115,230,'115°']].forEach(([P,a0,a1,s])=>{const x=P.x+(Z.x-P.x)*e,y=P.y+(Z.y-P.y)*e;
-        const p=el('path',{d:arcPath(x,y,70,a0,a1),fill:'#ff6b9d',stroke:'#fff','stroke-width':3,opacity:.9});ring.insertBefore(p,ringT);
-        const am=(a0+a1)/2;const l=txt(s,{x:x+48*Math.cos(rad(am)),y:y-48*Math.sin(rad(am)),'text-anchor':'middle','dominant-baseline':'middle','font-size':20,'font-weight':900,fill:'#fff'});ring.insertBefore(l,ringT);});
+        const p=el('path',{d:arcPath(x,y,Math.max(70,labelFit(a1-a0,s,20).R),a0,a1),fill:'#ff6b9d',stroke:'#fff','stroke-width':3,opacity:.9});ring.insertBefore(p,ringT);
+        const am=(a0+a1)/2,fr=labelFit(a1-a0,s,20);const l=ctext(s,x+fr.d*Math.cos(rad(am)),y-fr.d*Math.sin(rad(am)),20,{fill:'#fff'});ring.insertBefore(l,ringT);});
       ringT.setAttribute('x',Z.x);ringT.setAttribute('y',Z.y+105);ringT.setAttribute('opacity',e>.95?1:0);ring.setAttribute('opacity',1);}
     else if(ring)ring.setAttribute('opacity',0);};}
 
 // ---------- Ablauf ----------
-let si=0, t0=0, tick=null, raf=0, unlocked=false, sub=0;
+let si=0, t0=0, tick=null, raf=0, sub=0;
 const dots=$('dots');
-SCENES.forEach((s,i)=>{const d=document.createElement('div');d.className='dot'+(s.locked?' lock':'');dots.appendChild(d);});
-function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');$('lock').classList.remove('show');}
+SCENES.forEach(sc=>{const d=document.createElement('div');d.className='dot'+(/heute<\/span>\?/.test(sc.chap||'')?' heute':'');dots.appendChild(d);});
+(function(){const st=document.createElement('style');st.textContent='.dot.heute{background:rgba(255,140,40,.6)}.dot.heute.on{background:#ff8c28}';document.head.appendChild(st);})();
+function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');}
 function show(i){if(i<0||i>=SCENES.length)return;
   const s=SCENES[i];
-  if(s.locked&&!unlocked){si=i;clearUI();$('lock').classList.add('show');updNav();return;}
   si=i;sub=0;clearUI();cancelAnimationFrame(raf);while(svg.firstChild)svg.removeChild(svg.firstChild);
   $('chap').innerHTML=s.chap;
   tick=s.enter?s.enter():null;
@@ -231,18 +307,22 @@ function show(i){if(i<0||i>=SCENES.length)return;
   if(s.panel){$('panel').innerHTML=s.panel;$('panel').classList.add('show');}
   t0=performance.now();loop();updNav();}
 function loop(){raf=requestAnimationFrame(now=>{if(tick)tick((now-t0)/1000,sub);loop();});}
+// Schritt-Anzeige: wie viele Klicks hat diese Folie, und läuft die Animation dieses Schritts noch?
+function stepDur(s,k){const d=s.dur;if(d==null)return 0.6;return Array.isArray(d)?(d[k]==null?0.6:d[k]):(k===0?d:0.6);}
+function renderSteps(){const s=SCENES[si],n=(s.subs||0)+1,box=$('steps');box.innerHTML='';
+  for(let k=0;k<n;k++){const seg=document.createElement('div');seg.className='seg'+(k<sub?' done':'');const f=document.createElement('i');seg.appendChild(f);box.appendChild(seg);
+    if(k===sub){const d=stepDur(s,k);f.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`width ${d}s linear`;f.style.width='100%';}));}}
+  const lab=document.createElement('span');lab.className='lab';lab.textContent=`Schritt ${sub+1}/${n}`;box.appendChild(lab);}
 function updNav(){[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===si));
   const s=SCENES[si];const lastSub=s.subs?sub>=s.subs:true;
-  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked&&!unlocked?'🔒 Auflösung':'Weiter ▶'):'↺ Von vorn');}
+  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked?'💡 Auflösung ▶':'Weiter ▶'):'↺ Von vorn');
+  renderSteps();}
 function next(){const s=SCENES[si];
-  if($('lock').classList.contains('show')){return;}
   if(s.subs&&sub<s.subs){sub++;if(s.onSub)s.onSub(sub);updNav();return;}
   if(si<SCENES.length-1)show(si+1);else show(0);}
-function prev(){const s=SCENES[si];if($('lock').classList.contains('show')){show(si-1);return;}
+function prev(){const s=SCENES[si];
   if(s.subs&&sub>0){sub--;if(s.onSub)s.onSub(sub);updNav();return;}show(si-1);}
 $('next').onclick=next;$('prev').onclick=prev;
-$('unlock').onclick=()=>{unlocked=true;show(si);};
-$('lockBack').onclick=()=>show(si-1);
 // Vermutungen
 const GUESSES=[];
 function bindGuess(){const f=$('gform');if(!f)return;const inp=$('gin');
@@ -256,7 +336,7 @@ function guessSummary(correct){if(!GUESSES.length)return '';let bi=0,bd=1e9;GUES
   return `<div class="line show" style="font-size:.85em;color:#cfd7ff">Eure beste Vermutung: <span class="y">${String(GUESSES[bi]).replace('.',',')}${window.UNIT||''}</span> ⭐</div>`;}
 // Bedienung: Tasten, Wischen
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();if($('lock').classList.contains('show'))$('unlock').click();else next();}
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='f'||e.key==='F')toggleFS();});
 let sx=0,sy=0;svg.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});

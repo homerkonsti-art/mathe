@@ -30,7 +30,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .dots{display:flex;gap:8px;background:rgba(9,12,32,.7);border-radius:999px;padding:10px 14px}
 .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);transition:.3s}
 .dot.on{background:var(--acc);transform:scale(1.25)}
-.dot.lock{background:transparent;border:2px solid rgba(255,255,255,.35)}
 .card{position:fixed;right:16px;top:76px;width:min(470px,40vw);max-height:calc(100% - 170px);overflow:auto;background:#fffaf0;color:#1d2433;border-radius:22px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:4;display:none;transform:rotate(.6deg)}
 .card.show{display:block;animation:pop .6s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{opacity:0;transform:translateY(30px) rotate(.6deg) scale(.96)}to{opacity:1;transform:rotate(.6deg)}}
@@ -47,11 +46,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .note.best{outline:4px solid #18b38a}
 .note.best::after{content:"⭐";position:absolute;right:-12px;top:-14px;font-size:22px}
 .card .tip{font-size:13px;color:#8a8fa3;margin-top:8px}
-.lockbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:7;background:rgba(9,12,32,.86);text-align:center;padding:20px}
-.lockbox.show{display:flex}
-.lockbox .big{font-size:clamp(70px,10vw,140px)}
-.lockbox h3{font-size:clamp(26px,3.4vw,48px);margin:8px 0}
-.lockbox p{color:var(--mut);font-size:clamp(16px,1.7vw,24px);margin:4px 0 22px}
 .panel{position:fixed;right:16px;top:76px;width:min(520px,42vw);background:rgba(9,12,32,.86);border-radius:20px;padding:16px 20px;z-index:4;display:none;font-size:clamp(17px,1.65vw,25px);font-weight:700;line-height:1.4;border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .panel.show{display:block;animation:pop .5s ease-out}
 .panel .h{font-weight:900;color:var(--ok);font-size:clamp(15px,1.3vw,19px);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
@@ -60,6 +54,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .panel .y{color:var(--acc)}.panel .p{color:var(--pink)}.panel .b{color:var(--acc2)}.panel .g{color:var(--ok)}
 .panel .big{font-size:1.25em;font-weight:900}
+.steps{display:flex;align-items:center;gap:6px;background:rgba(9,12,32,.7);border-radius:999px;padding:8px 14px;min-height:32px}
+.steps .seg{width:24px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+.steps .seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);border-radius:5px}
+.steps .seg.done i{width:100%}
+.steps .lab{font-weight:900;font-size:15px;color:#e3e8ff;margin-left:4px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -68,8 +67,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 <div class="cap" id="cap"></div>
 <div class="card" id="card"></div>
 <div class="panel" id="panel"></div>
-<div class="lockbox" id="lock"><div class="big">🔒</div><h3>Auflösung</h3><p>Erst am Ende der Stunde aufdecken –<br>dann prüfen wir eure Vermutungen!</p><button class="btn main" id="unlock">🔓 Jetzt auflösen</button><p></p><button class="btn" id="lockBack">◀ Zurück zur Frage</button></div>
-<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><button class="btn main" id="next">Weiter ▶</button></div>
+<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><div class="steps" id="steps"></div><button class="btn main" id="next">Weiter ▶</button></div>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
@@ -87,6 +85,12 @@ function arcLine(cx,cy,r,a0,a1){const x0=cx+r*Math.cos(rad(a0)),y0=cy-r*Math.sin
 function defs(){return el('defs',{});}
 function grad(d,id,stops,x2='0',y2='1'){const g=el('linearGradient',{id,x1:'0',y1:'0',x2,y2},d);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g));return g;}
 function rgrad(d,id,stops){const g=el('radialGradient',{id},d);stops.forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op==null?1:op},g));return g;}
+function textW(s,fs){const t=el('text',{x:-999,y:-999,'font-size':fs,'font-weight':900,'font-family':'Nunito,system-ui,sans-serif'});t.textContent=s;const w=t.getBBox().width;t.remove();return w;}
+// Beschriftung ganz im Winkelbogen: Abstand d vom Scheitel und nötiger Bogenradius R
+function labelFit(sweep,s,fs){const w=textW(s,fs),hh=0.74*fs,rho=Math.hypot(w,hh)/2,m=Math.max(4,0.12*fs);
+  const half=rad(Math.min(sweep,178)/2);const d=Math.max(rho+m,(rho+m)/Math.sin(half));return {d,R:d+rho+m+3,rho,m};}
+// Text mit Mittelpunkt (x,y) – sitzt optisch mittig
+function ctext(s,x,y,fs,attrs,parent){return txt(s,Object.assign({x,y:y+0.36*fs,'text-anchor':'middle','font-size':fs,'font-weight':900,fill:'#1d2433'},attrs||{}),parent);}
 // ---------- Szenen-Inhalt ----------
 // ===== Einstieg 4.4: Der verwischte Bauplan (Drachen) =====
 window.UNIT='°';
@@ -96,7 +100,7 @@ function sector(P,Q1,Q2,r,fill,parent,op){let a0=ang(P,Q1),a1=ang(P,Q2);let d=((
   return el('path',{d:arcPath(P.x,P.y,r,a0,a0+(((a1-a0)%360+360)%360)),fill,opacity:op==null?.9:op,stroke:'#1d2433','stroke-width':2},parent);}
 function midAng(P,Q1,Q2){let a0=ang(P,Q1),a1=ang(P,Q2);let d=((a1-a0)%360+360)%360;if(d>180){const t=a0;a0=a1;a1=t;d=360-d;}return a0+d/2;}
 const SCENES=[
-{chap:'🪁 <span>Drachenfest</span> im Herbst',cap:'Drachenfest! <b>Mia und Ben</b> wollen ihren Drachen selbst bauen – ganz genau nach einem <b>Bauplan</b>.',
+{chap:'🪁 <span>Drachenfest</span> im Herbst',dur:1.4,cap:'Drachenfest! <b>Mia und Ben</b> wollen ihren Drachen selbst bauen – ganz genau nach einem <b>Bauplan</b>.',
  enter(){const d=defs();grad(d,'sky',[[0,'#69b7ff'],[1,'#d9f0ff']]);el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'url(#sky)'});
   const clouds=el('g',{});[[100,150,1],[600,90,.8],[1100,180,1.1],[1500,110,.7]].forEach(([x,y,s])=>{const c=el('g',{transform:`translate(${x},${y}) scale(${s})`},clouds);[[0,0,55],[50,-25,48],[100,0,55],[50,12,58]].forEach(([a,b,r])=>el('circle',{cx:a,cy:b,r,fill:'#fff',opacity:.92},c));});
   el('path',{d:'M-200,640 C200,540 500,600 800,560 C1100,520 1400,600 1800,560 L1800,1000 L-200,1000Z',fill:'#7cbf5a'});
@@ -123,16 +127,16 @@ const SCENES=[
     let p=`M0,${K.B.y}`;const pts=[];for(let i=1;i<=6;i++){const x=22*Math.sin(t*2+i*0.9),y=K.B.y+i*34;p+=` L${x},${y}`;pts.push([x,y]);}tail.setAttribute('d',p);
     while(bows.firstChild)bows.removeChild(bows.firstChild);pts.forEach(([x,y],i)=>{if(i%2===1)el('path',{d:`M${x-12},${y-8} L${x+12},${y+8} L${x+12},${y-8} L${x-12},${y+8}Z`,fill:['#ff6b9d','#ffd23f','#3ddc97'][i%3]},bows);});
     string.setAttribute('d',`M690,470 Q${(690+kx)/2},${(470+ky)/2+120} ${kx},${ky+K.B.y*0.45}`);};}},
-{chap:'☕ Oh nein – der <span>Bauplan</span>!',cap:'Oh nein – <b>Kaffee</b> auf dem Bauplan! Den Winkel ganz unten kann man nicht mehr lesen. Und nachmessen geht auch nicht – der Fleck ist im Weg.',
+{chap:'☕ Oh nein – der <span>Bauplan</span>!',dur:4,cap:'Oh nein – <b>Kaffee</b> auf dem Bauplan! Den Winkel ganz unten kann man nicht mehr lesen. Und nachmessen geht auch nicht – der Fleck ist im Weg.',
  enter(){return plan('story');}},
-{chap:'🤔 Die <span>Frage</span> der Stunde',
+{chap:'🤔 Die <span>Frage</span> der Stunde',dur:1,
  card:`<h2>Die Frage der Stunde</h2><div class="q">Wie groß ist der Winkel <span style="color:#a0522d">unter dem Kaffeefleck</span>? Findet ihr ihn heraus – <u>ohne zu messen</u>?</div>
   <div class="bonus">🧩 Bonus: Klappt euer Trick bei <b>jedem</b> Viereck – auch bei einem schiefen?</div>
   <div class="gl">✍️ Eure Vermutungen</div>
   <div class="guess" id="gform"><input id="gin" inputmode="decimal" placeholder="z. B. 50" aria-label="Vermutung"><button class="btn" id="gadd">+ dazu</button></div>
   <div class="notes" id="notes"></div><div class="tip">Zettel antippen = löschen</div>`,
  enter(){return plan('frage');}},
-{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,
+{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,dur:[2.1,1.2,1.2],
  panel:`<div class="h">Auflösung</div>
   <div class="line show">Eine <span class="b">Diagonale</span> teilt das Viereck in <span class="b">zwei Dreiecke</span>.</div>
   <div class="line show">Jedes Dreieck hat 180° → zusammen <span class="g big">360°</span></div>
@@ -140,7 +144,92 @@ const SCENES=[
   <div class="line" id="l2">Bonus: Das klappt bei <b>jedem</b> Viereck – die Innenwinkel ergeben immer <span class="g">360°</span>. 👀 Schaut selbst!</div>`,
  onSub(s){$('l1').classList.toggle('show',s>=1);$('l2').classList.toggle('show',s>=2);},
  enter(){const tk=plan('loesung');setTimeout(()=>{const p=$('panel');if(p)p.insertAdjacentHTML('beforeend',guessSummary(46));},50);return tk;}},
+{chap:'🧱 Und was bringt uns das <span>heute</span>?',subs:2,dur:[5,2.4,2],
+ panel:`<div class="h">Und heute?</div>
+  <div class="line show">Fliesen, Pflastersteine, Parkett: Ein Viereck – <b>egal wie schief</b> – passt immer <span class="g">lückenlos</span> an sich selbst.</div>
+  <div class="line" id="p1">Warum? An jeder Ecke treffen <b>alle vier Winkel</b> des Vierecks zusammen:<br><span id="psum"></span> – ein voller Kreis! 🔄</div>
+  <div class="line" id="p2">Das klappt mit <b>jedem</b> Viereck – sogar mit unserem Drachen und mit Vierecken mit einer „Delle“. 👀</div>`,
+ onSub(s){$('p1').classList.toggle('show',s>=1);$('p2').classList.toggle('show',s>=2);},
+ enter(){return tileScene();}},
 ];
+// ---------- Pflaster-Szene ----------
+function quadAngles(Q){const o=Math.sign(Q.reduce((a,p,i)=>{const q=Q[(i+1)%4];return a+p.x*q.y-q.x*p.y;},0))||1;
+  return Q.map((c,i)=>{const u=Q[(i+1)%4],v=Q[(i+3)%4];const ux=u.x-c.x,uy=u.y-c.y,vx=v.x-c.x,vy=v.y-c.y;
+    let a=Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy)*180/Math.PI*o;return ((a%360)+360)%360;});}
+function roundSum(vals){const rd=vals.map(Math.floor);let rest=360-rd.reduce((x,y)=>x+y,0);vals.map((v,i)=>[v-Math.floor(v),i]).sort((x,y)=>y[0]-x[0]).slice(0,rest).forEach(([,i])=>rd[i]++);return rd;}
+// Bogen ins Innere bei Ecke i (Winkel a), als Pfad
+function innerArc(P,i,r,a){const c=P[i],u=P[(i+1)%4],v=P[(i+3)%4];const a0=ang(c,u),av=ang(c,v);const dd=((a0+a-av)%360+360)%360;const st=(dd<1||dd>359)?a0:av;return {d:arcPath(c.x,c.y,r,st,st+a),mid:st+a/2};}
+function tileScene(){
+  const d=defs();
+  grad(d,'gbg',[[0,'#2e6b3a'],[1,'#1f4f2b']]);el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'url(#gbg)'});
+  // Gras
+  const grass=el('g',{});for(let i=0;i<160;i++){const x=(i*137)%1800-100,y=(i*271)%1000-50;el('path',{d:`M${x},${y} q3,-16 1,-30`,stroke:i%2?'#4f9a55':'#3f8748','stroke-width':4,fill:'none','stroke-linecap':'round'},grass);}
+  const C0={x:545,y:520},RAD=370;
+  const clip=el('clipPath',{id:'patch'},d);const clipC=el('circle',{cx:C0.x,cy:C0.y,r:0},clip);
+  el('circle',{cx:C0.x,cy:C0.y,r:RAD+14,fill:'#5b6170'});
+  const world=el('g',{});const tilesG=el('g',{'clip-path':'url(#patch)'},world);
+  el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'#3a3f4b'},tilesG);
+  const SHAPES=[
+    [{x:-86,y:-58},{x:92,y:-80},{x:74,y:78},{x:-100,y:54}],          // schiefes Viereck
+    [{x:0,y:-110},{x:78,y:-32},{x:0,y:140},{x:-78,y:-32}],             // Drachen (90°, 112°, 46°, 112°)
+    [{x:-110,y:-70},{x:110,y:-80},{x:20,y:-10},{x:-40,y:95}],          // mit Delle
+    [{x:-120,y:60},{x:-40,y:-70},{x:80,y:-70},{x:120,y:60}],           // Trapez
+  ];
+  const N=4, cols=['#ffd23f','#ff6b9d','#4cc9f0','#3ddc97'], stone=['#d8c7a8','#c4ad88','#e2d4bb','#b89f7b'];
+  const tiles=[];
+  for(let a=-N;a<=N;a++)for(let b=-N;b<=N;b++)for(let par=0;par<2;par++){
+    const poly=el('path',{d:'',fill:stone[((a+b)%2+2)%2*2+par],stroke:'#3a3f4b','stroke-width':5,'stroke-linejoin':'round'},tilesG);
+    const arcs=[0,1,2,3].map(i=>el('path',{d:'',fill:cols[i],opacity:.85},tilesG));
+    tiles.push({a,b,par,poly,arcs,pop:0});}
+  const over=el('g',{opacity:0},world);
+  // Marienkäfer
+  const bug=el('g',{});el('ellipse',{cx:0,cy:0,rx:16,ry:13,fill:'#d62828',stroke:'#1d2433','stroke-width':2},bug);el('line',{x1:-16,y1:0,x2:16,y2:0,stroke:'#1d2433','stroke-width':2},bug);
+  el('circle',{cx:18,cy:0,r:7,fill:'#1d2433'},bug);[[-6,-6],[6,-5],[-5,6],[7,6]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:3,fill:'#1d2433'},bug));
+  let geom=null;
+  function layout(Q){
+    const u={x:Q[0].x-Q[2].x,y:Q[0].y-Q[2].y},v={x:Q[1].x-Q[3].x,y:Q[1].y-Q[3].y},s0={x:Q[0].x+Q[1].x,y:Q[0].y+Q[1].y};
+    const angs=quadAngles(Q);const rr=Math.min(...Q.map((p,i)=>Math.hypot(Q[(i+1)%4].x-p.x,Q[(i+1)%4].y-p.y)))*0.24;
+    const list=[];
+    tiles.forEach(T=>{const tx=T.a*u.x+T.b*v.x,ty=T.a*u.y+T.b*v.y;
+      const P=Q.map(p=>T.par?{x:C0.x+s0.x-p.x+tx,y:C0.y+s0.y-p.y+ty}:{x:C0.x+p.x+tx,y:C0.y+p.y+ty});
+      const cx=(P[0].x+P[1].x+P[2].x+P[3].x)/4,cy=(P[0].y+P[1].y+P[2].y+P[3].y)/4;T.P=P;T.dist=Math.hypot(cx-C0.x,cy-C0.y);
+      T.poly.setAttribute('d',`M${P[0].x},${P[0].y} L${P[1].x},${P[1].y} L${P[2].x},${P[2].y} L${P[3].x},${P[3].y}Z`);
+      T.arcs.forEach((e,i)=>e.setAttribute('d',innerArc(P,i,rr,angs[i]).d));list.push(T);});
+    return {angs,rr};}
+  function popAll(order,p){order.forEach((T,j)=>{const q=ease(clamp01(p*order.length/7-j/7));T.pop=q;
+      const g=[T.poly,...T.arcs];const cx=(T.P[0].x+T.P[2].x)/2,cy=(T.P[0].y+T.P[2].y)/2;
+      g.forEach(e=>{e.setAttribute('transform',q<1?`translate(${cx},${cy}) scale(${q}) translate(${-cx},${-cy})`:'');e.setAttribute('opacity',e===T.poly?(q>0?1:0):(q>0?.85:0));});});}
+  geom=layout(SHAPES[0]);
+  const order=[...tiles].sort((x,y)=>x.dist-y.dist);
+  // Ecke in der Mitte für die Lupe
+  let V=null,best=1e9;tiles.forEach(T=>T.P.forEach(p=>{const dd=Math.hypot(p.x-C0.x,p.y-C0.y);if(dd<best){best=dd;V={x:p.x,y:p.y};}}));
+  const rd=roundSum(geom.angs);
+  setTimeout(()=>{const e=$('psum');if(e)e.innerHTML=rd.map((v,i)=>`<span style="color:${cols[i]}">${v}°</span>`).join(' + ')+' = <span class="g big">360°</span>';},30);
+  function buildOver(z){while(over.firstChild)over.removeChild(over.firstChild);
+    el('circle',{cx:V.x,cy:V.y,r:260/z,fill:'#000',opacity:.0},over);
+    tiles.forEach(T=>T.P.forEach((p,i)=>{if(Math.hypot(p.x-V.x,p.y-V.y)<0.5){const s=rd[i]+'°',f=labelFit(geom.angs[i],s,26);const ar=innerArc(T.P,i,f.R/z,geom.angs[i]);
+      el('path',{d:ar.d,fill:cols[i],stroke:'#1d2433','stroke-width':2/z,opacity:.95},over);
+      ctext(s,V.x+f.d/z*Math.cos(rad(ar.mid)),V.y-f.d/z*Math.sin(rad(ar.mid)),26/z,{fill:'#1d2433'},over);}}));
+    el('circle',{cx:V.x,cy:V.y,r:5/z,fill:'#fff',stroke:'#1d2433','stroke-width':2/z},over);}
+  const Z=2.6;buildOver(Z);
+  let lastSub=-1,ts=0;
+  return (t,sub)=>{
+    if(sub!==lastSub){lastSub=sub;ts=t;if(sub<2){geom=layout(SHAPES[0]);}}
+    const st=t-ts;
+    grass.setAttribute('transform',`translate(${2*Math.sin(t*1.3)},0)`);
+    // Pflaster wächst
+    const grow=sub===0?clamp01(st/4.5):1;clipC.setAttribute('r',RAD*Math.min(1,grow*1.15+0.05));popAll(order,sub===0?grow:1);
+    // Lupe auf eine Ecke
+    let z=1;if(sub===1){z=1+(Z-1)*ease(clamp01(st/1.6));over.setAttribute('opacity',clamp01((st-1.5)/0.6));}
+    else{over.setAttribute('opacity',0);if(sub===2&&lastSub===2){}}
+    if(sub===2){const zz=1;z=zz;
+      const cyc=4.2,k=Math.floor(st/cyc)%SHAPES.length,f=ease(clamp01((st%cyc)/1.6));const A=SHAPES[k],B=SHAPES[(k+1)%SHAPES.length];
+      geom=layout(A.map((p,i)=>({x:p.x+(B[i].x-p.x)*f,y:p.y+(B[i].y-p.y)*f})));}
+    world.setAttribute('transform',z>1?`translate(${C0.x},${C0.y}) scale(${z}) translate(${-V.x},${-V.y})`:'');
+    // Käfer krabbelt über das Pflaster
+    const bt=(t*0.05)%1,bx=C0.x-340+680*bt,by=C0.y+120+40*Math.sin(t*0.9);bug.setAttribute('transform',`translate(${bx},${by}) rotate(${10*Math.sin(t*3)})`);
+    bug.setAttribute('opacity',sub===1?0:1);};}
+
 function plan(mode){const d=defs();
   // Holztisch
   grad(d,'wood',[[0,'#a8743f'],[1,'#8a5a2c']],'1','1');el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'url(#wood)'});
@@ -159,18 +248,19 @@ function plan(mode){const d=defs();
   const cross1=el('line',{x1:K.T.x,y1:K.T.y,x2:K.B.x,y2:K.B.y,stroke:'#1f4fd1','stroke-width':2,'stroke-dasharray':'8 7',opacity:.6},g);
   let diagE=null;if(mode==='loesung')diagE=el('line',{x1:K.L.x,y1:K.L.y,x2:K.L.x,y2:K.L.y,stroke:'#ff6b9d','stroke-width':6,'stroke-linecap':'round'},g);
   // Winkel
-  const r=58;
-  sector(K.T,K.L,K.R,r,'#ffd23f',g);sector(K.L,K.T,K.B,r,'#ff9ec4',g);sector(K.R,K.T,K.B,r,'#ff9ec4',g);
-  const sB=sector(K.B,K.L,K.R,r+22,'#ffd23f',g,0);
-  const L=(s,P,Q1,Q2,rr,c)=>{const a=midAng(P,Q1,Q2);return txt(s,{x:P.x+rr*Math.cos(rad(a)),y:P.y-rr*Math.sin(rad(a)),'text-anchor':'middle','dominant-baseline':'middle','font-size':24,'font-weight':900,fill:c||'#1d2433',stroke:'#fff','stroke-width':5,'paint-order':'stroke'},g);};
-  L('90°',K.T,K.L,K.R,36);L('112°',K.L,K.T,K.B,36);L('112°',K.R,K.T,K.B,36);
-  const lB=L('46°',K.B,K.L,K.R,58);lB.setAttribute('opacity',0);
+  const fT=labelFit(90,'90°',24),fL=labelFit(112,'112°',24),fB=labelFit(46,'46°',24);
+  sector(K.T,K.L,K.R,fT.R,'#ffd23f',g);sector(K.L,K.T,K.B,fL.R,'#ff9ec4',g);sector(K.R,K.T,K.B,fL.R,'#ff9ec4',g);
+  const sB=sector(K.B,K.L,K.R,fB.R,'#ffd23f',g,0);
+  const L=(s,P,Q1,Q2,rr,c)=>{const a=midAng(P,Q1,Q2);return ctext(s,P.x+rr*Math.cos(rad(a)),P.y-rr*Math.sin(rad(a)),24,{fill:c||'#1d2433',stroke:'#fff','stroke-width':5,'paint-order':'stroke'},g);};
+  L('90°',K.T,K.L,K.R,fT.d);L('112°',K.L,K.T,K.B,fL.d);L('112°',K.R,K.T,K.B,fL.d);
+  const lB=L('46°',K.B,K.L,K.R,fB.d);lB.setAttribute('opacity',0);
   [['A',K.T,0,-22],['B',K.R,26,0],['C',K.B,0,30],['D',K.L,-26,0]].forEach(([s,P,dx,dy])=>txt(s,{x:P.x+dx,y:P.y+dy,'text-anchor':'middle','dominant-baseline':'middle','font-size':26,'font-weight':900,fill:'#1f4fd1'},g));
   // Kaffeefleck
   const stain=el('g',{opacity:story?0:1},paper);
   const blob=(x,y,rr,op)=>{let p='';const n=64;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const k=rr*(1+0.09*Math.sin(3*a+1)+0.06*Math.cos(5*a)+0.04*Math.sin(7*a+2));p+=(i?'L':'M')+(x+k*Math.cos(a)).toFixed(1)+','+(y+k*Math.sin(a)).toFixed(1);}return el('path',{d:p+'Z',fill:'#7b4a24',opacity:op},stain);};
   const sc=blob(K.B.x+6,K.B.y-70,92,.82);blob(K.B.x+70,K.B.y-140,26,.7);blob(K.B.x-80,K.B.y-40,18,.65);
   el('ellipse',{cx:K.B.x+6,cy:K.B.y-70,rx:70,ry:60,fill:'none',stroke:'#5a3218','stroke-width':6,opacity:.6},stain);
+  const qm=ctext('?',K.B.x,K.B.y-58,64,{fill:'#ff6b9d',stroke:'#fff','stroke-width':7,'paint-order':'stroke',opacity:0},paper);
   // Tasse
   let cup=null;
   if(story){cup=el('g',{});el('ellipse',{cx:0,cy:0,rx:80,ry:80,fill:'#f2f2f2',stroke:'#c9c9c9','stroke-width':6},cup);el('ellipse',{cx:0,cy:0,rx:62,ry:62,fill:'#5a3218'},cup);
@@ -185,18 +275,21 @@ function plan(mode){const d=defs();
     t2=txt('180°',{x:cx,y:K.L.y+150,'text-anchor':'middle','font-size':34,'font-weight':900,fill:'#0c5a3b',opacity:0},g);
     morph=el('g',{opacity:0},paper);}
   let lastSub=-1,ts=0,shapeIdx=0,lastShape=-1;
+  function pulseQ(t,op){const s=1+0.08*Math.sin(t*2.4);qm.setAttribute('opacity',op);qm.setAttribute('transform',`translate(${K.B.x},${K.B.y-58}) scale(${s}) translate(${-K.B.x},${-(K.B.y-58)})`);}
   const shapes=[[[-180,-120],[200,-150],[230,150],[-150,190]],[[-200,40],[0,-220],[210,40],[0,-20]],[[-230,-60],[120,-190],[170,170],[-60,120]],[[-120,-180],[200,-60],[40,200],[-220,90]]];
   return (t,sub)=>{
     if(story){const p=ease(clamp01((t-0.6)/1.4));const q=ease(clamp01((t-2.0)/0.8));
       cup.setAttribute('transform',`translate(${1400-(1400-(K.B.x+190))*p},${K.B.y-160}) rotate(${-35*q})`);
       stain.setAttribute('opacity',clamp01((t-2.4)/1.2));
-      sc.setAttribute('transform',`translate(${K.B.x+6},${K.B.y-70}) scale(${0.3+0.7*ease(clamp01((t-2.4)/1.6))}) translate(${-(K.B.x+6)},${-(K.B.y-70)})`);return;}
+      sc.setAttribute('transform',`translate(${K.B.x+6},${K.B.y-70}) scale(${0.3+0.7*ease(clamp01((t-2.4)/1.6))}) translate(${-(K.B.x+6)},${-(K.B.y-70)})`);
+      pulseQ(t,clamp01((t-4)/0.6));return;}
+    if(mode==='frage'){pulseQ(t,clamp01(t/0.6));return;}
     if(mode!=='loesung')return;
     if(sub!==lastSub){lastSub=sub;ts=t;}const st=t-ts;
     const p=ease(clamp01(t/1.4));diag.setAttribute('x2',K.L.x+(K.R.x-K.L.x)*p);diag.setAttribute('y2',K.L.y);
     const q=clamp01((t-1.3)/0.8);tri1.setAttribute('opacity',.35*q);tri2.setAttribute('opacity',.35*q);t1.setAttribute('opacity',q);t2.setAttribute('opacity',q);
-    if(sub>=1){const e=clamp01(st/1.2);stain.setAttribute('opacity',1-e);sB.setAttribute('opacity',.9*e);lB.setAttribute('opacity',e);}
-    else{stain.setAttribute('opacity',1);sB.setAttribute('opacity',0);lB.setAttribute('opacity',0);}
+    if(sub>=1){const e=clamp01(st/1.2);stain.setAttribute('opacity',1-e);sB.setAttribute('opacity',.9*e);lB.setAttribute('opacity',e);qm.setAttribute('opacity',0);}
+    else{stain.setAttribute('opacity',1);sB.setAttribute('opacity',0);lB.setAttribute('opacity',0);pulseQ(t,clamp01((t-2)/0.6));}
     if(sub>=2){g.setAttribute('opacity',Math.max(0,1-st/0.6));morph.setAttribute('opacity',Math.min(1,st/0.6));
       const k=Math.floor(st/3.2)%shapes.length;const f=ease(clamp01((st%3.2)/1.2));
       const A=shapes[k],Bs=shapes[(k+1)%shapes.length];const P=A.map((a,i)=>({x:cx+a[0]+(Bs[i][0]-a[0])*f,y:sy+400+a[1]+(Bs[i][1]-a[1])*f}));
@@ -213,13 +306,13 @@ function plan(mode){const d=defs();
     else{g.setAttribute('opacity',1);if(morph)morph.setAttribute('opacity',0);}};}
 
 // ---------- Ablauf ----------
-let si=0, t0=0, tick=null, raf=0, unlocked=false, sub=0;
+let si=0, t0=0, tick=null, raf=0, sub=0;
 const dots=$('dots');
-SCENES.forEach((s,i)=>{const d=document.createElement('div');d.className='dot'+(s.locked?' lock':'');dots.appendChild(d);});
-function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');$('lock').classList.remove('show');}
+SCENES.forEach(sc=>{const d=document.createElement('div');d.className='dot'+(/heute<\/span>\?/.test(sc.chap||'')?' heute':'');dots.appendChild(d);});
+(function(){const st=document.createElement('style');st.textContent='.dot.heute{background:rgba(255,140,40,.6)}.dot.heute.on{background:#ff8c28}';document.head.appendChild(st);})();
+function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');}
 function show(i){if(i<0||i>=SCENES.length)return;
   const s=SCENES[i];
-  if(s.locked&&!unlocked){si=i;clearUI();$('lock').classList.add('show');updNav();return;}
   si=i;sub=0;clearUI();cancelAnimationFrame(raf);while(svg.firstChild)svg.removeChild(svg.firstChild);
   $('chap').innerHTML=s.chap;
   tick=s.enter?s.enter():null;
@@ -228,18 +321,22 @@ function show(i){if(i<0||i>=SCENES.length)return;
   if(s.panel){$('panel').innerHTML=s.panel;$('panel').classList.add('show');}
   t0=performance.now();loop();updNav();}
 function loop(){raf=requestAnimationFrame(now=>{if(tick)tick((now-t0)/1000,sub);loop();});}
+// Schritt-Anzeige: wie viele Klicks hat diese Folie, und läuft die Animation dieses Schritts noch?
+function stepDur(s,k){const d=s.dur;if(d==null)return 0.6;return Array.isArray(d)?(d[k]==null?0.6:d[k]):(k===0?d:0.6);}
+function renderSteps(){const s=SCENES[si],n=(s.subs||0)+1,box=$('steps');box.innerHTML='';
+  for(let k=0;k<n;k++){const seg=document.createElement('div');seg.className='seg'+(k<sub?' done':'');const f=document.createElement('i');seg.appendChild(f);box.appendChild(seg);
+    if(k===sub){const d=stepDur(s,k);f.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`width ${d}s linear`;f.style.width='100%';}));}}
+  const lab=document.createElement('span');lab.className='lab';lab.textContent=`Schritt ${sub+1}/${n}`;box.appendChild(lab);}
 function updNav(){[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===si));
   const s=SCENES[si];const lastSub=s.subs?sub>=s.subs:true;
-  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked&&!unlocked?'🔒 Auflösung':'Weiter ▶'):'↺ Von vorn');}
+  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked?'💡 Auflösung ▶':'Weiter ▶'):'↺ Von vorn');
+  renderSteps();}
 function next(){const s=SCENES[si];
-  if($('lock').classList.contains('show')){return;}
   if(s.subs&&sub<s.subs){sub++;if(s.onSub)s.onSub(sub);updNav();return;}
   if(si<SCENES.length-1)show(si+1);else show(0);}
-function prev(){const s=SCENES[si];if($('lock').classList.contains('show')){show(si-1);return;}
+function prev(){const s=SCENES[si];
   if(s.subs&&sub>0){sub--;if(s.onSub)s.onSub(sub);updNav();return;}show(si-1);}
 $('next').onclick=next;$('prev').onclick=prev;
-$('unlock').onclick=()=>{unlocked=true;show(si);};
-$('lockBack').onclick=()=>show(si-1);
 // Vermutungen
 const GUESSES=[];
 function bindGuess(){const f=$('gform');if(!f)return;const inp=$('gin');
@@ -253,7 +350,7 @@ function guessSummary(correct){if(!GUESSES.length)return '';let bi=0,bd=1e9;GUES
   return `<div class="line show" style="font-size:.85em;color:#cfd7ff">Eure beste Vermutung: <span class="y">${String(GUESSES[bi]).replace('.',',')}${window.UNIT||''}</span> ⭐</div>`;}
 // Bedienung: Tasten, Wischen
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();if($('lock').classList.contains('show'))$('unlock').click();else next();}
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='f'||e.key==='F')toggleFS();});
 let sx=0,sy=0;svg.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});

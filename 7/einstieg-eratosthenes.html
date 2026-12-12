@@ -30,7 +30,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .dots{display:flex;gap:8px;background:rgba(9,12,32,.7);border-radius:999px;padding:10px 14px}
 .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);transition:.3s}
 .dot.on{background:var(--acc);transform:scale(1.25)}
-.dot.lock{background:transparent;border:2px solid rgba(255,255,255,.35)}
 .card{position:fixed;right:16px;top:76px;width:min(470px,40vw);max-height:calc(100% - 170px);overflow:auto;background:#fffaf0;color:#1d2433;border-radius:22px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:4;display:none;transform:rotate(.6deg)}
 .card.show{display:block;animation:pop .6s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{opacity:0;transform:translateY(30px) rotate(.6deg) scale(.96)}to{opacity:1;transform:rotate(.6deg)}}
@@ -47,11 +46,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .note.best{outline:4px solid #18b38a}
 .note.best::after{content:"⭐";position:absolute;right:-12px;top:-14px;font-size:22px}
 .card .tip{font-size:13px;color:#8a8fa3;margin-top:8px}
-.lockbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:7;background:rgba(9,12,32,.86);text-align:center;padding:20px}
-.lockbox.show{display:flex}
-.lockbox .big{font-size:clamp(70px,10vw,140px)}
-.lockbox h3{font-size:clamp(26px,3.4vw,48px);margin:8px 0}
-.lockbox p{color:var(--mut);font-size:clamp(16px,1.7vw,24px);margin:4px 0 22px}
 .panel{position:fixed;right:16px;top:76px;width:min(520px,42vw);background:rgba(9,12,32,.86);border-radius:20px;padding:16px 20px;z-index:4;display:none;font-size:clamp(17px,1.65vw,25px);font-weight:700;line-height:1.4;border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .panel.show{display:block;animation:pop .5s ease-out}
 .panel .h{font-weight:900;color:var(--ok);font-size:clamp(15px,1.3vw,19px);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
@@ -60,6 +54,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .panel .y{color:var(--acc)}.panel .p{color:var(--pink)}.panel .b{color:var(--acc2)}.panel .g{color:var(--ok)}
 .panel .big{font-size:1.25em;font-weight:900}
+.steps{display:flex;align-items:center;gap:6px;background:rgba(9,12,32,.7);border-radius:999px;padding:8px 14px;min-height:32px}
+.steps .seg{width:24px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+.steps .seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);border-radius:5px}
+.steps .seg.done i{width:100%}
+.steps .lab{font-weight:900;font-size:15px;color:#e3e8ff;margin-left:4px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -68,8 +67,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 <div class="cap" id="cap"></div>
 <div class="card" id="card"></div>
 <div class="panel" id="panel"></div>
-<div class="lockbox" id="lock"><div class="big">🔒</div><h3>Auflösung</h3><p>Erst am Ende der Stunde aufdecken –<br>dann prüfen wir eure Vermutungen!</p><button class="btn main" id="unlock">🔓 Jetzt auflösen</button><p></p><button class="btn" id="lockBack">◀ Zurück zur Frage</button></div>
-<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><button class="btn main" id="next">Weiter ▶</button></div>
+<div class="nav"><button class="btn" id="prev" aria-label="Zurück">◀</button><div class="dots" id="dots"></div><div class="steps" id="steps"></div><button class="btn main" id="next">Weiter ▶</button></div>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
@@ -87,6 +85,12 @@ function arcLine(cx,cy,r,a0,a1){const x0=cx+r*Math.cos(rad(a0)),y0=cy-r*Math.sin
 function defs(){return el('defs',{});}
 function grad(d,id,stops,x2='0',y2='1'){const g=el('linearGradient',{id,x1:'0',y1:'0',x2,y2},d);stops.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},g));return g;}
 function rgrad(d,id,stops){const g=el('radialGradient',{id},d);stops.forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op==null?1:op},g));return g;}
+function textW(s,fs){const t=el('text',{x:-999,y:-999,'font-size':fs,'font-weight':900,'font-family':'Nunito,system-ui,sans-serif'});t.textContent=s;const w=t.getBBox().width;t.remove();return w;}
+// Beschriftung ganz im Winkelbogen: Abstand d vom Scheitel und nötiger Bogenradius R
+function labelFit(sweep,s,fs){const w=textW(s,fs),hh=0.74*fs,rho=Math.hypot(w,hh)/2,m=Math.max(4,0.12*fs);
+  const half=rad(Math.min(sweep,178)/2);const d=Math.max(rho+m,(rho+m)/Math.sin(half));return {d,R:d+rho+m+3,rho,m};}
+// Text mit Mittelpunkt (x,y) – sitzt optisch mittig
+function ctext(s,x,y,fs,attrs,parent){return txt(s,Object.assign({x,y:y+0.36*fs,'text-anchor':'middle','font-size':fs,'font-weight':900,fill:'#1d2433'},attrs||{}),parent);}
 // ---------- Szenen-Inhalt ----------
 // ===== Einstieg 4.1: Eratosthenes misst die Erde =====
 window.UNIT='°';
@@ -100,7 +104,7 @@ function palm(x,y,s,parent){const g=el('g',{transform:`translate(${x},${y}) scal
     el('path',{d:'M0,0 Q40,-30 90,10 Q45,-5 0,0Z',fill:c,transform:`rotate(${a})`},top);});
   return top;}
 const SCENES=[
-{chap:'📜 <span>Ägypten</span>, um 240 v. Chr.',cap:'Eratosthenes leitet die berühmte <b>Bibliothek von Alexandria</b>. Eines Tages erzählen ihm Reisende von einem seltsamen Brunnen …',
+{chap:'📜 <span>Ägypten</span>, um 240 v. Chr.',dur:1.4,cap:'Eratosthenes leitet die berühmte <b>Bibliothek von Alexandria</b>. Eines Tages erzählen ihm Reisende von einem seltsamen Brunnen …',
  enter(){const d=defs();sky(d,'sk','#ffb46b','#ffe3b0');
   const sun=sunAt(d,1230,250,70);
   // Dünen
@@ -124,7 +128,7 @@ const SCENES=[
   return t=>{sun.setAttribute('transform',`translate(0,${-12*ease(clamp01(t/6))})`);
     [p1,p2,p3].forEach((p,i)=>p.setAttribute('transform',`translate(8,-180) rotate(${3*Math.sin(t*0.9+i)})`));
     birds.setAttribute('transform',`translate(${(t*60)%1900-200},${180+10*Math.sin(t)})`);};}},
-{chap:'🕳️ Der Brunnen von <span>Syene</span>',cap:'In <b>Syene</b> (heute Assuan) scheint die Sonne am Mittag des <b>21. Juni</b> senkrecht in einen tiefen Brunnen. Das Wasser ganz unten glänzt – nirgends ein Schatten!',
+{chap:'🕳️ Der Brunnen von <span>Syene</span>',dur:3,cap:'In <b>Syene</b> (heute Assuan) scheint die Sonne am Mittag des <b>21. Juni</b> senkrecht in einen tiefen Brunnen. Das Wasser ganz unten glänzt – nirgends ein Schatten!',
  enter(){const d=defs();sky(d,'sk2','#5fb4f0','#cfeaff');
   const sun=sunAt(d,800,110,60);
   const G=330,Bt=640; // Boden, Brunnenboden
@@ -149,7 +153,7 @@ const SCENES=[
   txt('kein Schatten!',{x:1120,y:G+50,'text-anchor':'middle','font-size':26,'font-weight':800,fill:'#5a3c12'});
   return t=>{rays.querySelectorAll('line').forEach(l=>l.setAttribute('stroke-dashoffset',-t*60));
     glow.setAttribute('opacity',0.55+0.35*clamp01((t-1)/2)*(0.85+0.15*Math.sin(t*1.2)));};}},
-{chap:'📏 Der Stab in <span>Alexandria</span>',cap:'Zur <b>selben Zeit</b> wirft ein senkrechter Stab in Alexandria einen kurzen Schatten. Eratosthenes misst den Winkel zwischen Stab und Sonnenstrahl: <b>7,2°</b>.',
+{chap:'📏 Der Stab in <span>Alexandria</span>',dur:4,cap:'Zur <b>selben Zeit</b> wirft ein senkrechter Stab in Alexandria einen kurzen Schatten. Eratosthenes misst den Winkel zwischen Stab und Sonnenstrahl: <b>7,2°</b>.',
  enter(){const d=defs();sky(d,'sk3','#5fb4f0','#d8efff');
   el('rect',{x:-200,y:700,width:2000,height:400,fill:'#d9a456'});
   el('path',{d:'M-200,700 L1800,700',stroke:'#b88a45','stroke-width':6});
@@ -169,18 +173,20 @@ const SCENES=[
   el('path',{d:`M${bx-28},${topY+232} L${bx-14},${topY+205}`,stroke:'#1d2433','stroke-width':4,'stroke-linecap':'round'},lup);
   sunAt(d,sx+tn*(by+40),45,55);
   txt('Alexandria, Mittag, 21. Juni',{x:1150,y:250,'text-anchor':'middle','font-size':30,'font-weight':900,fill:'#1d2433'});
-  return t=>{const p=ease(clamp01((t-0.8)/2));sh.setAttribute('width',(bx-sx)*p);
+  return t=>{rays.querySelectorAll('line').forEach(l=>l.setAttribute('stroke-dashoffset',-t*55));
+    main.setAttribute('opacity',0.8+0.2*Math.sin(t*2.4));
+    const p=ease(clamp01((t-0.8)/2));sh.setAttribute('width',(bx-sx)*p);
     const q=clamp01((t-2.8)/1.2);ar.setAttribute('opacity',0.85*q);lab.setAttribute('opacity',q);lup.setAttribute('opacity',q);};}},
-{chap:'🌍 Blick von <span>ganz weit oben</span>',cap:'Die Sonne ist so weit weg, dass ihre Strahlen <b>parallel</b> bei der Erde ankommen. Brunnen und Stab zeigen beide genau zum <b>Erdmittelpunkt</b>.',
+{chap:'🌍 Blick von <span>ganz weit oben</span>',dur:3.6,cap:'Die Sonne ist so weit weg, dass ihre Strahlen <b>parallel</b> bei der Erde ankommen. Brunnen und Stab zeigen beide genau zum <b>Erdmittelpunkt</b>.',
  enter(){return earthScene(false);}},
-{chap:'🤔 Die <span>Frage</span> der Stunde',
+{chap:'🤔 Die <span>Frage</span> der Stunde',dur:3.6,
  card:`<h2>Die Frage der Stunde</h2><div class="q">Wie groß ist der Winkel <span style="color:#ff6b9d">?</span> am Erdmittelpunkt – und <u>warum</u>?</div>
   <div class="bonus">🌍 Bonus: Von Alexandria nach Syene sind es rund <b>800 km</b>. Wie groß ist dann der <b>Umfang der ganzen Erde</b>?</div>
   <div class="gl">✍️ Eure Vermutungen zum Winkel</div>
   <div class="guess" id="gform"><input id="gin" inputmode="decimal" placeholder="z. B. 10" aria-label="Vermutung"><button class="btn" id="gadd">+ dazu</button></div>
   <div class="notes" id="notes"></div><div class="tip">Zettel antippen = löschen</div>`,
  enter(){return earthScene(true);}},
-{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,
+{chap:'💡 <span>Auflösung</span>',locked:true,subs:2,dur:[4.6,0.6,0.6],
  panel:`<div class="h">Auflösung</div>
   <div class="line show">Die Sonnenstrahlen sind <span class="b">parallel</span>. Der Stab liegt auf einer Geraden durch den Erdmittelpunkt.</div>
   <div class="line show">→ Die beiden <span class="y">gelben Winkel</span> sind <span class="y big">Wechselwinkel</span> (Z-Winkel)!</div>
@@ -190,7 +196,95 @@ const SCENES=[
   <div class="line" id="l4" style="font-size:.85em;color:#cfd7ff">Heute gemessen: rund 40 075 km. Eratosthenes lag vor 2200 Jahren fast genau richtig – nur mit einem Stab, einem Brunnen und Winkeln an parallelen Geraden!</div>`,
  onSub(s){['l2','l3','l4'].forEach((id,i)=>$(id).classList.toggle('show',s>=1&&(i<2||s>=2)));},
  enter(){const tk=earthScene(true,true);setTimeout(()=>{const p=$('panel');if(p)p.insertAdjacentHTML('beforeend',guessSummary(7.2));},50);return tk;}},
+{chap:'✈️ Und was bringt uns das <span>heute</span>?',subs:2,dur:[7,7.9,7],
+ panel:`<div class="h">Und heute?</div>
+  <div class="line show">Weil wir den <span class="g">Erdumfang</span> kennen, wissen wir genau, wie stark die Erde <span class="b">gekrümmt</span> ist.</div>
+  <div class="line" id="f1">✈️ Ein Flugzeug fliegt in 1 Stunde rund <span class="y">900 km</span>. Damit es immer gleich hoch bleibt, folgt es der Krümmung – seine Nase senkt sich dabei um rund <span class="y big">8°</span>.</div>
+  <div class="line" id="f2" style="font-size:.85em;color:#cfd7ff">Wie bei Eratosthenes: 800 km ↔ 7,2°, also 900 km ↔ 8,1°. Merkt kein Passagier – der Autopilot hält einfach die Höhe.</div>
+  <div class="line" id="f3">🚀 Würde es einfach <span class="p">geradeaus</span> weiterfliegen, wäre es nach 1 Stunde <span class="p big">63 km</span> hoch – 7-mal so hoch wie der Mount Everest!</div>`,
+ onSub(s){$('f1').classList.toggle('show',s>=1);$('f2').classList.toggle('show',s>=1);$('f3').classList.toggle('show',s>=2);},
+ enter(){return flightScene();}},
 ];
+// ---------- Flugzeug-Szene ----------
+function planeShape(parent,ghost){
+  const g=el('g',{},parent);const b=el('g',{},g);
+  el('path',{d:'M-62,-10 L-74,-42 L-54,-42 L-36,-10 Z',fill:ghost?'#ffc2d6':'#ff6b9d'},b);
+  el('ellipse',{cx:-56,cy:2,rx:16,ry:4,fill:ghost?'#ffc2d6':'#c9d3ea'},b);
+  el('path',{d:'M-66,-10 L44,-10 Q72,-9 76,0 Q72,10 44,10 L-58,10 Q-70,7 -66,-10 Z',fill:ghost?'#ffc2d6':'#ffffff',stroke:ghost?'none':'#b9c4e0','stroke-width':2},b);
+  if(!ghost){for(let x=-44;x<=36;x+=10)el('circle',{cx:x,cy:-3,r:2.6,fill:'#4cc9f0'},b);
+    el('path',{d:'M52,-7 Q64,-6 69,-1 L54,-1 Z',fill:'#1d2433'},b);}
+  el('path',{d:'M-8,2 L-30,28 L-16,28 L20,2 Z',fill:ghost?'#ffc2d6':'#9fb0d6'},b);
+  el('ellipse',{cx:2,cy:15,rx:13,ry:5.5,fill:ghost?'#ffc2d6':'#7f8db5'},b);
+  return g;}
+function flightScene(){
+  const d=defs();
+  el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'#070b1e'});
+  for(let i=0;i<140;i++){const x=(i*397)%1800-100,y=(i*233)%950-30;el('circle',{cx:x,cy:y,r:(i%3)+1,fill:'#fff',opacity:.25+((i*7)%5)/10});}
+  const C={x:260,y:1900},Rs=1250,Rf=1340,SW=24; // Krümmung und Flughöhe übertrieben gezeichnet
+  rgrad(d,'atm',[[0,'#4cc9f0',0],[.86,'#4cc9f0',0],[.9,'#4cc9f0',.35],[1,'#4cc9f0',0]]);
+  el('circle',{cx:C.x,cy:C.y,r:Rs+190,fill:'url(#atm)'});
+  el('circle',{cx:C.x,cy:C.y,r:Rs+90,fill:'#4cc9f0',opacity:.07});
+  rgrad(d,'earth2',[[0,'#123f75'],[.85,'#1f6fb8'],[1,'#4fb3ff']]);
+  el('circle',{cx:C.x,cy:C.y,r:Rs,fill:'url(#earth2)'});
+  const P=(r,a)=>({x:C.x+r*Math.cos(rad(a)),y:C.y-r*Math.sin(rad(a))});
+  // Land
+  [[96,104,'#3aa36b'],[70,84,'#3aa36b'],[52,60,'#2f8f4e']].forEach(([a0,a1,c])=>{
+    const p0=P(Rs,a1),p1=P(Rs,a0),q1=P(Rs-90,a0+2),q0=P(Rs-110,a1-2);
+    el('path',{d:`M${p0.x},${p0.y} A${Rs},${Rs} 0 0 1 ${p1.x},${p1.y} L${q1.x},${q1.y} L${q0.x},${q0.y} Z`,fill:c,opacity:.85});});
+  // Wolken
+  const clouds=el('g',{});
+  [101,93,86,79,71,64,57].forEach((a,i)=>{const p=P(Rs+26+(i%2)*14,a);const cg=el('g',{transform:`translate(${p.x},${p.y}) rotate(${90-a})`},clouds);
+    el('ellipse',{cx:0,cy:0,rx:34,ry:11,fill:'#fff',opacity:.8},cg);el('ellipse',{cx:-14,cy:-7,rx:16,ry:10,fill:'#fff',opacity:.8},cg);el('ellipse',{cx:12,cy:-8,rx:14,ry:9,fill:'#fff',opacity:.8},cg);});
+  const note=txt('Erdkrümmung und Flughöhe stark übertrieben gezeichnet',{x:302,y:250,'font-size':20,'font-weight':700,fill:'#9aa6d1'});
+  // Kondensstreifen
+  const trail=el('path',{d:'',fill:'none',stroke:'#ffffff','stroke-width':5,'stroke-linecap':'round','stroke-dasharray':'2 12',opacity:.55});
+  // Geradeaus-Flugzeug (Teil 3)
+  const gLine=el('line',{x1:C.x,y1:C.y-Rf,x2:C.x,y2:C.y-Rf,stroke:'#ff6b9d','stroke-width':4,'stroke-dasharray':'14 12',opacity:0});
+  const gDrop=el('line',{x1:0,y1:0,x2:0,y2:0,stroke:'#ff6b9d','stroke-width':4,'stroke-dasharray':'8 8',opacity:0});
+  const gLab=txt('',{x:0,y:0,'font-size':34,'font-weight':900,fill:'#ff6b9d',stroke:'#070b1e','stroke-width':7,'paint-order':'stroke',opacity:0});
+  const ghost=planeShape(svg,true);ghost.setAttribute('opacity',0);
+  // Winkel an der Flugzeugnase (Teil 2): Startrichtung waagrecht, Flugzeug nach 1 Stunde
+  const wedge=el('path',{d:'',fill:'#ffd23f',opacity:0,stroke:'#c98a00','stroke-width':3});
+  const hLine=el('line',{x1:0,y1:0,x2:0,y2:0,stroke:'#ffd23f','stroke-width':4,'stroke-dasharray':'12 10',opacity:0});
+  const aLine=el('line',{x1:0,y1:0,x2:0,y2:0,stroke:'#ffd23f','stroke-width':4,'stroke-dasharray':'12 10',opacity:0});
+  const wLab=txt('8°',{x:0,y:0,'text-anchor':'middle','font-size':34,'font-weight':900,fill:'#1d2433',opacity:0});
+  const plane=planeShape(svg,false);
+  // Anzeige
+  const hud=el('g',{transform:'translate(300,150)'});
+  el('rect',{x:0,y:0,width:390,height:64,rx:16,fill:'rgba(9,12,32,.82)',stroke:'rgba(255,255,255,.16)'},hud);
+  const hudT=txt('',{x:22,y:43,'font-size':30,'font-weight':900,fill:'#eef2ff'},hud);
+  const arcLen=Rf*rad(SW);
+  let lastSub=-1,ts=0;
+  return (t,sub)=>{
+    if(sub!==lastSub){lastSub=sub;ts=t;}
+    const T=9.5, tc=(t-ts)%T, p=clamp01((tc-0.5)/6.5);
+    const a=90-SW*p, pos=P(Rf,a), rot=SW*p;
+    plane.setAttribute('transform',`translate(${pos.x},${pos.y}) rotate(${rot})`);
+    trail.setAttribute('d',a+1.2<90?arcLine(C.x,C.y,Rf,a+1.2,90):'');
+    clouds.setAttribute('transform',`rotate(${-0.6*t} ${C.x} ${C.y})`);
+    hudT.textContent=`⏱ ${Math.round(p*60)} min   ✈️ ${Math.round(p*900)} km`;
+    // Teil 2: Nase gesenkt (am Ende des Flugs)
+    const q=sub>=1?clamp01((tc-7.1)/0.8):0;
+    if(q>0){const L=210,R=150;
+      hLine.setAttribute('x1',pos.x);hLine.setAttribute('y1',pos.y);hLine.setAttribute('x2',pos.x-L);hLine.setAttribute('y2',pos.y);
+      const bx=pos.x-L*Math.cos(rad(rot)),by=pos.y-L*Math.sin(rad(rot));
+      aLine.setAttribute('x1',pos.x);aLine.setAttribute('y1',pos.y);aLine.setAttribute('x2',bx);aLine.setAttribute('y2',by);
+      wedge.setAttribute('d',arcPath(pos.x,pos.y,R,180-rot,180));
+      const m=180-rot/2, dd=112;wLab.setAttribute('x',pos.x+dd*Math.cos(rad(m)));wLab.setAttribute('y',pos.y-dd*Math.sin(rad(m))+12);}
+    [hLine,aLine].forEach(e=>e.setAttribute('opacity',q));wedge.setAttribute('opacity',.85*q);wLab.setAttribute('opacity',q);
+    // Teil 3: geradeaus weiter
+    const r3=sub>=2?1:0;
+    const gx=C.x+arcLen*p, gy=C.y-Rf;
+    ghost.setAttribute('opacity',0.8*r3);ghost.setAttribute('transform',`translate(${gx},${gy})`);
+    gLine.setAttribute('x2',gx);gLine.setAttribute('opacity',0.8*r3);
+    const ang=Math.atan2(gx-C.x,C.y-gy), fp={x:C.x+Rf*Math.sin(ang),y:C.y-Rf*Math.cos(ang)};
+    gDrop.setAttribute('x1',gx);gDrop.setAttribute('y1',gy+18);gDrop.setAttribute('x2',fp.x);gDrop.setAttribute('y2',fp.y);
+    gDrop.setAttribute('opacity',p>0.2?r3:0);
+    const km=Math.sqrt(6371*6371+(900*p)**2)-6371;
+    gLab.textContent=`+${Math.round(km)} km`;gLab.setAttribute('x',gx+92);gLab.setAttribute('y',(gy+fp.y)/2+14);
+    gLab.setAttribute('opacity',p>0.35?r3:0);
+  };}
+
 function earthScene(question,solve){
   const d=defs();
   el('rect',{x:-200,y:-100,width:2000,height:1100,fill:'#070b1e'});
@@ -223,11 +317,13 @@ function earthScene(question,solve){
   lb('Syene',S.x+70,S.y-14,'start');lb('Alexandria',T.x-20,T.y-8,'end');
   const mO=el('circle',{cx:O.x,cy:O.y,r:7,fill:'#fff'});lb('Erdmittelpunkt',O.x,O.y+46);
   // Winkel
-  const aT=el('path',{d:arcPath(T.x,T.y,120,270,270+TH),fill:'#ffd23f',opacity:0,stroke:'#c98a00','stroke-width':3});
-  const tT=txt('7,2°',{x:T.x+18,y:T.y+150,'font-size':34,'font-weight':900,fill:'#ffd23f',stroke:'#070b1e','stroke-width':6,'paint-order':'stroke',opacity:0});
-  const aO=el('path',{d:arcPath(O.x,O.y,120,90,90+TH),fill:solve?'#ffd23f':'#ff6b9d',opacity:0,stroke:solve?'#c98a00':'#c2185b','stroke-width':3});
-  const tO=txt(solve?'7,2°':'?',{x:O.x-38,y:O.y-150,'text-anchor':'middle','font-size':solve?34:52,'font-weight':900,fill:solve?'#ffd23f':'#ff6b9d',stroke:'#070b1e','stroke-width':6,'paint-order':'stroke',opacity:0});
-  const note=txt('Winkel größer gezeichnet als in echt',{x:O.x,y:O.y+R+60,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'#9aa6d1'});
+  const AR=235, AD=195; // Bogenradius, Abstand der Beschriftung (liegt ganz im Bogen)
+  const aT=el('path',{d:arcPath(T.x,T.y,AR,270,270+TH),fill:'#ffd23f',opacity:0,stroke:'#c98a00','stroke-width':3});
+  const mT=rad(270+TH/2), tT=txt('7,2°',{x:T.x+AD*Math.cos(mT),y:T.y-AD*Math.sin(mT)+10,'text-anchor':'middle','font-size':28,'font-weight':900,fill:'#1d2433',opacity:0});
+  const aO=el('path',{d:arcPath(O.x,O.y,AR,90,90+TH),fill:solve?'#ffd23f':'#ff6b9d',opacity:0,stroke:solve?'#c98a00':'#c2185b','stroke-width':3});
+  const mOa=rad(90+TH/2), oX=O.x+(solve?AD:165)*Math.cos(mOa), oY=O.y-(solve?AD:165)*Math.sin(mOa);
+  const tO=txt(solve?'7,2°':'?',{x:oX,y:oY+(solve?10:16),'text-anchor':'middle','font-size':solve?28:46,'font-weight':900,fill:solve?'#1d2433':'#ffffff',opacity:0});
+  const note=txt('Winkel größer gezeichnet als in echt',{x:175,y:118,'font-size':20,'font-weight':700,fill:'#9aa6d1',stroke:'#070b1e','stroke-width':6,'paint-order':'stroke'});
   // Z-Form
   let Z=null;
   if(solve){Z=el('path',{d:`M${T.x},${T.y+165} L${T.x},${T.y} L${O.x},${O.y} L${S.x},${S.y-40}`,fill:'none',stroke:'#ffd23f','stroke-width':16,'stroke-linejoin':'round','stroke-linecap':'round',opacity:0});
@@ -236,17 +332,17 @@ function earthScene(question,solve){
     const p1=clamp01((t-0.8)/1);sOS.setAttribute('opacity',p1);sOA.setAttribute('opacity',p1);
     const p2=clamp01((t-1.8)/1);aT.setAttribute('opacity',.85*p2);tT.setAttribute('opacity',p2);
     const p3=clamp01((t-2.6)/1);aO.setAttribute('opacity',.85*p3);tO.setAttribute('opacity',p3);
-    if(!solve&&question){const s=1+0.06*Math.sin(t*2.2);tO.setAttribute('transform',`translate(${O.x-38},${O.y-150}) scale(${s}) translate(${-(O.x-38)},${-(O.y-150)})`);}
+    if(!solve&&question){const s=1+0.06*Math.sin(t*2.2);tO.setAttribute('transform',`translate(${oX},${oY}) scale(${s}) translate(${-oX},${-oY})`);}
     if(Z)Z.setAttribute('opacity',0.45*clamp01((t-3.4)/1.2));};}
 
 // ---------- Ablauf ----------
-let si=0, t0=0, tick=null, raf=0, unlocked=false, sub=0;
+let si=0, t0=0, tick=null, raf=0, sub=0;
 const dots=$('dots');
-SCENES.forEach((s,i)=>{const d=document.createElement('div');d.className='dot'+(s.locked?' lock':'');dots.appendChild(d);});
-function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');$('lock').classList.remove('show');}
+SCENES.forEach(sc=>{const d=document.createElement('div');d.className='dot'+(/heute<\/span>\?/.test(sc.chap||'')?' heute':'');dots.appendChild(d);});
+(function(){const st=document.createElement('style');st.textContent='.dot.heute{background:rgba(255,140,40,.6)}.dot.heute.on{background:#ff8c28}';document.head.appendChild(st);})();
+function clearUI(){$('cap').classList.remove('show');$('card').classList.remove('show');$('panel').classList.remove('show');}
 function show(i){if(i<0||i>=SCENES.length)return;
   const s=SCENES[i];
-  if(s.locked&&!unlocked){si=i;clearUI();$('lock').classList.add('show');updNav();return;}
   si=i;sub=0;clearUI();cancelAnimationFrame(raf);while(svg.firstChild)svg.removeChild(svg.firstChild);
   $('chap').innerHTML=s.chap;
   tick=s.enter?s.enter():null;
@@ -255,18 +351,22 @@ function show(i){if(i<0||i>=SCENES.length)return;
   if(s.panel){$('panel').innerHTML=s.panel;$('panel').classList.add('show');}
   t0=performance.now();loop();updNav();}
 function loop(){raf=requestAnimationFrame(now=>{if(tick)tick((now-t0)/1000,sub);loop();});}
+// Schritt-Anzeige: wie viele Klicks hat diese Folie, und läuft die Animation dieses Schritts noch?
+function stepDur(s,k){const d=s.dur;if(d==null)return 0.6;return Array.isArray(d)?(d[k]==null?0.6:d[k]):(k===0?d:0.6);}
+function renderSteps(){const s=SCENES[si],n=(s.subs||0)+1,box=$('steps');box.innerHTML='';
+  for(let k=0;k<n;k++){const seg=document.createElement('div');seg.className='seg'+(k<sub?' done':'');const f=document.createElement('i');seg.appendChild(f);box.appendChild(seg);
+    if(k===sub){const d=stepDur(s,k);f.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`width ${d}s linear`;f.style.width='100%';}));}}
+  const lab=document.createElement('span');lab.className='lab';lab.textContent=`Schritt ${sub+1}/${n}`;box.appendChild(lab);}
 function updNav(){[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===si));
   const s=SCENES[si];const lastSub=s.subs?sub>=s.subs:true;
-  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked&&!unlocked?'🔒 Auflösung':'Weiter ▶'):'↺ Von vorn');}
+  $('next').textContent=(s.subs&&!lastSub)?'Weiter ▶':(si<SCENES.length-1?(SCENES[si+1].locked?'💡 Auflösung ▶':'Weiter ▶'):'↺ Von vorn');
+  renderSteps();}
 function next(){const s=SCENES[si];
-  if($('lock').classList.contains('show')){return;}
   if(s.subs&&sub<s.subs){sub++;if(s.onSub)s.onSub(sub);updNav();return;}
   if(si<SCENES.length-1)show(si+1);else show(0);}
-function prev(){const s=SCENES[si];if($('lock').classList.contains('show')){show(si-1);return;}
+function prev(){const s=SCENES[si];
   if(s.subs&&sub>0){sub--;if(s.onSub)s.onSub(sub);updNav();return;}show(si-1);}
 $('next').onclick=next;$('prev').onclick=prev;
-$('unlock').onclick=()=>{unlocked=true;show(si);};
-$('lockBack').onclick=()=>show(si-1);
 // Vermutungen
 const GUESSES=[];
 function bindGuess(){const f=$('gform');if(!f)return;const inp=$('gin');
@@ -280,7 +380,7 @@ function guessSummary(correct){if(!GUESSES.length)return '';let bi=0,bd=1e9;GUES
   return `<div class="line show" style="font-size:.85em;color:#cfd7ff">Eure beste Vermutung: <span class="y">${String(GUESSES[bi]).replace('.',',')}${window.UNIT||''}</span> ⭐</div>`;}
 // Bedienung: Tasten, Wischen
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();if($('lock').classList.contains('show'))$('unlock').click();else next();}
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='f'||e.key==='F')toggleFS();});
 let sx=0,sy=0;svg.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
