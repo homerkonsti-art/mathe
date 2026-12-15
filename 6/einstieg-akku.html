@@ -219,7 +219,17 @@ function voteHTML(opts){return `<div class="vote">`+opts.map((o,i)=>`<button id=
   `</div><div class="tip">Antippen = eine Stimme · <span id="vreset" style="text-decoration:underline;cursor:pointer">zurücksetzen</span></div>`;}
 const GUESSHTML=ph=>`<div class="gl">✍️ Eure Vermutungen</div><div class="guess" id="gform"><input id="gin" inputmode="decimal" placeholder="${ph}" aria-label="Vermutung"><button class="btn" id="gadd">+ dazu</button></div><div class="notes" id="notes"></div><div class="tip">Zettel antippen = löschen</div>`;
 const eur=(v,d)=>v.toFixed(d==null?2:d).replace('.',',')+' €';
-function bgRect(fill){return el('rect',{x:-200,y:-100,width:2000,height:1100,fill});}
+function bgRect(fill){const r=el('rect',{x:-200,y:-100,width:2000,height:1100,fill});
+  const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(fill||'');if(m&&(parseInt(m[1],16)*.3+parseInt(m[2],16)*.6+parseInt(m[3],16)*.1)<70)nightLife();return r;}
+// dunkler Hintergrund lebt: weiches Leuchten, funkelnde Sterne, ab und zu eine Sternschnuppe (läuft ohne Skript weiter)
+function nightLife(){const NS='http://www.w3.org/2000/svg';const A=(p,name,vals,dur,begin,extra)=>{const a=document.createElementNS(NS,'animate');a.setAttribute('attributeName',name);a.setAttribute('values',vals);a.setAttribute('dur',dur+'s');a.setAttribute('begin',(begin||0)+'s');a.setAttribute('repeatCount','indefinite');if(extra)for(const k in extra)a.setAttribute(k,extra[k]);p.appendChild(a);return a;};
+  const g=el('g',{'pointer-events':'none'});const d=defs();const id='nl'+Math.floor(performance.now()*1000)%1e9;
+  const rg=document.createElementNS(NS,'radialGradient');rg.setAttribute('id',id);[[0,'#5b6cff',.34],[.55,'#3a2a8c',.12],[1,'#141a3a',0]].forEach(([o,c,a])=>{const s=document.createElementNS(NS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);s.setAttribute('stop-opacity',a);rg.appendChild(s);});d.appendChild(rg);
+  const glow=el('ellipse',{cx:520,cy:430,rx:760,ry:520,fill:`url(#${id})`,opacity:.8},g);A(glow,'opacity','.55;1;.55',9);A(glow,'cx','480;620;480',23);
+  const R=rng(4711);for(let i=0;i<34;i++){const x=R()*1600,y=R()*900,r=1.6+R()*2.6,o=.12+R()*.2;const c=el('circle',{cx:x,cy:y,r,fill:i%7===0?'#ffe9a8':'#fff',opacity:o},g);A(c,'opacity',`${o};${Math.min(1,o+.65)};${o}`,(2.4+R()*4).toFixed(1),(R()*4).toFixed(1));if(i%5===0)A(c,'r',`${r};${r*1.7};${r}`,(3+R()*3).toFixed(1),(R()*3).toFixed(1));}
+  for(let k=0;k<2;k++){const x0=200+R()*900,y0=40+R()*160;const s=el('line',{x1:x0,y1:y0,x2:x0+70,y2:y0+26,stroke:'#fff','stroke-width':3,'stroke-linecap':'round',opacity:0},g);
+    const T=11+k*6;A(s,'opacity','0;0;.9;0;0',T,2+k*4,{keyTimes:'0;.86;.9;.97;1'});const an=document.createElementNS(NS,'animateTransform');an.setAttribute('attributeName','transform');an.setAttribute('type','translate');an.setAttribute('values','0,0;0,0;330,120;330,120');an.setAttribute('keyTimes','0;.86;.97;1');an.setAttribute('dur',T+'s');an.setAttribute('begin',(2+k*4)+'s');an.setAttribute('repeatCount','indefinite');s.appendChild(an);}
+  return g;}
 function cloud(parent,x,y,s,col){const g=el('g',{transform:`translate(${x},${y}) scale(${s})`},parent);[[0,0,34],[38,-12,42],[80,0,32],[40,10,36]].forEach(([a,b,r])=>el('circle',{cx:a,cy:b,r,fill:col||'#fff',opacity:.9},g));return g;}
 // Schritt-Zeit: liefert Sekunden seit dem letzten Klick
 function subClock(){let last=-1,ts=0;return (t,sub)=>{if(sub!==last){last=sub;ts=t;}return t-ts;};}
@@ -257,6 +267,8 @@ function sun(parent,x,y,r){const d=defs();const id=uid('sun');rgrad(d,id,[[0,'#f
   return t=>rays.setAttribute('transform',`rotate(${t*8})`);}
 // ---------- Menschen (Füße bei 0,0, Höhe ~ 240) ----------
 const SK=['#f2c29b','#e0ac7e','#a86b45','#f6d5b8','#c68b59','#7a4a2e'],HR=['#4a2c14','#1d2433','#b5651d','#e3b04b','#2a1a10','#8a4b1f'];
+// Herr Paunovic: dunkle Locken, leichter Bart
+const PAUNO={hairStyle:'curly',hair:'#2b1a10',skin:SK[1],beard:true};
 function figure(parent,o){o=o||{};const g=el('g',{},parent);const root=el('g',{},g);
   const sk=o.skin||SK[0],hr=o.hair||HR[0],sh=o.shirt||'#4cc9f0',sh2=o.shirt2||null,pa=o.shorts||'#1d2433',so=o.socks||'#fff',sho=o.shoes||'#1d2433',back=o.view==='back';
   if(!o.noShadow)el('ellipse',{cx:0,cy:2,rx:44,ry:9,fill:'#000',opacity:.22},root);
@@ -295,11 +307,13 @@ function figure(parent,o){o=o||{};const g=el('g',{},parent);const root=el('g',{}
     if(o.glasses){el('circle',{cx:-9,cy:2,r:8,fill:'none',stroke:'#1d2433','stroke-width':2.2},face);el('circle',{cx:9,cy:2,r:8,fill:'none',stroke:'#1d2433','stroke-width':2.2},face);el('line',{x1:-1,y1:2,x2:1,y2:2,stroke:'#1d2433','stroke-width':2.2},face);}}
   if(o.cap){el('path',{d:'M-26,-8 Q-26,-34 0,-34 Q26,-34 26,-8Z',fill:o.cap},head);if(!back)el('path',{d:'M-4,-10 Q20,-14 40,-6 Q20,-2 -4,-6Z',fill:o.cap},head);}
   const F={g,root,body,head,armL,armR,legL,legR,torso,mouth:o.mouthEl};
-  F.pose=(p)=>{p=p||{};armL.setAttribute('transform',`translate(-33,-196) rotate(${p.aL||0})`);armR.setAttribute('transform',`translate(33,-196) rotate(${p.aR||0})`);
+  // Arme: leicht nach innen gedrehte Arme (Hand läge vor der Hüfte) hängen stattdessen locker nach außen
+  F.pose=(p,raw)=>{p=p||{};let aL=p.aL||0,aR=p.aR||0;if(!raw){if(aL<0&&aL>-45)aL=-aL;if(aR>0&&aR<45)aR=-aR;}
+    armL.setAttribute('transform',`translate(-33,-196) rotate(${aL})`);armR.setAttribute('transform',`translate(33,-196) rotate(${aR})`);
     legL.setAttribute('transform',`translate(-13,-112) rotate(${p.lL||0})`);legR.setAttribute('transform',`translate(13,-112) rotate(${p.lR||0})`);
     body.setAttribute('transform',`translate(0,${p.dy||0}) rotate(${p.lean||0} 0 -112)`);head.setAttribute('transform',`translate(0,-236) rotate(${p.hd||0})`);};
   F.at=(x,y,s,r)=>g.setAttribute('transform',`translate(${x},${y}) scale(${s==null?1:s})${r?` rotate(${r})`:''}`);
-  F.run=(t,k)=>{const a=Math.sin(t*(k||12));F.pose({aL:40*a,aR:-40*a,lL:-34*a,lR:34*a,dy:-Math.abs(Math.cos(t*(k||12)))*6,lean:4});};
+  F.run=(t,k)=>{const a=Math.sin(t*(k||12));F.pose({aL:40*a,aR:-40*a,lL:-34*a,lR:34*a,dy:-Math.abs(Math.cos(t*(k||12)))*6,lean:4},true);};
   return F;}
 // Zuschauer (Kopf + Schultern)
 function fan(parent,x,y,s,col,skin){const g=el('g',{transform:`translate(${x},${y}) scale(${s})`},parent);el('path',{d:'M-14,10 Q-14,-6 0,-6 Q14,-6 14,10Z',fill:col},g);el('circle',{cx:0,cy:-13,r:7,fill:skin},g);return g;}
@@ -406,7 +420,7 @@ function stadium(opts){opts=opts||{};const ticks=[];
   el('path',{d:'M-200,70 L1800,70 L1800,58 Q800,30 -200,58Z',fill:'#1a1f3d'});
   el('rect',{x:-200,y:60,width:2000,height:12,fill:'#3a405e'});
   floodlight(svg,250,22,.85);floodlight(svg,1350,22,.85);
-  ticks.push(adBoard(svg,398,38,['MATHE-CUP 2026','★ SCHULLIGA ★','FAIR PLAY','BRÜCHE FC']));
+  ticks.push(adBoard(svg,398,38,['MATHE-CUP 2026','HERR PAUNOVIC','★ SCHULLIGA ★','FAIR PLAY','BRÜCHE FC','TEAM PAUNOVIC']));
   // Rasen mit Mähstreifen
   const g=el('g',{});el('rect',{x:-200,y:436,width:2000,height:600,fill:'#2f8f3f'},g);
   for(let Z=-4;Z<29;Z+=2.5){const y0=P3(0,Z).y,y1=P3(0,Math.min(29.5,Z+2.5)).y;if(((Z+4)/2.5)%2<1)el('rect',{x:-200,y:y0,width:2000,height:y1-y0,fill:'#39a14a'},g);}
@@ -569,7 +583,7 @@ const SCENES=[
  panel:`<div class="h">Auflösung</div>
   <div class="line show">80 % klingt nach mehr – aber Toms <b>ganzer Akku</b> ist viel größer!</div>
   <div class="line" id="l1">Mia: 80 % von 3000 mAh = <span class="p big">2400 mAh</span><br>Tom: 60 % von 5000 mAh = <span class="b big">3000 mAh</span><br>→ <b>Toms Handy</b> hält länger. Antwort ②</div>
-  <div class="line" id="l2"><span class="s">Das <span class="y">Ganze</span> (ganzer Akku), der <span class="y">Anteil in Prozent</span> und der <span class="y">Teil</span> (Restladung) haben eigene Namen: <b>Grundwert</b>, <b>Prozentsatz</b> und <b>Prozentwert</b>. Die lernen wir <span class="y">heute</span>.</span></div>`,
+  <div class="line" id="l2"><span class="s">Das Ganze, der Anteil und der Teil heißen <b>Grundwert</b>, <b>Prozentsatz</b> und <b>Prozentwert</b> – die lernen wir <span class="y">heute</span>.</span></div>`,
  onSub(s){$('l1').classList.toggle('show',s>=1);$('l2').classList.toggle('show',s>=2);},
  enter(){bgRect('#141a3a');setTimeout(()=>{const p=$('panel');if(p)p.insertAdjacentHTML('beforeend',vsum(['1','2','3'],'2'));},50);
   const K=.1,base=720;// px pro mAh
@@ -598,6 +612,16 @@ const SCENES=[
   return t=>{big.setAttribute('transform',`scale(${1+.03*Math.sin(t*4)})`);const lp=smooth(2.4,3.2,t);op(lens,lp);lens.setAttribute('transform',`translate(${lerp(1000,760,lp)},${lerp(560,470,lp)})`);
     ppl.forEach((p,i)=>{const a=smooth(4.4+i*.2,4.7+i*.2,t);op(p.g,a);p.g.setAttribute('transform',`translate(${p.x},${780-20*(1-a)})`);});};}},
 ];
+// ---------- Typografie: Terme, Einheiten und „Antwort ②“ nicht umbrechen ----------
+function tidy(root){if(!root)return;const NB='\u00A0';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{if(n.parentNode&&/^(INPUT|TEXTAREA|BUTTON|STYLE|SCRIPT)$/.test(n.parentNode.tagName))return;let v=n.nodeValue;
+    v=v.replace(/ ([·+−×]) /g,NB+'$1'+NB).replace(/(\d|\)) : (\d|\()/g,'$1'+NB+':'+NB+'$2')
+     .replace(/(\d) (%|€|ct|°C|mm|cm²|cm³|cm|dm³|dm|km|m²|m³|mAh|ml|kg|GB|MB|min|m|g|l|s|h)(?![A-Za-zÄÖÜäöüß])/g,'$1'+NB+'$2')
+     .replace(/(Antwort) ([①-⑨])/g,'$1'+NB+'$2').replace(/→ /g,'→'+NB);
+    if(v!==n.nodeValue)n.nodeValue=v;});
+  // richtige Antwort als grünes Schild hervorheben (nur in der Auflösung)
+  if(root.id==='panel'){root.querySelectorAll('.line').forEach(L=>{const h=L.innerHTML;const h2=h.replace(/(?:→(?:\u00A0|&nbsp;| )?)?Antwort(?:\u00A0|&nbsp;| )([①-⑨])/g,'<span class="ans">✔ Antwort $1</span>');if(h2!==h)L.innerHTML=h2;});}}
+(function(){const st=document.createElement('style');st.textContent='.panel .line,.cap,.card .q{text-wrap:pretty}.panel .line{overflow-wrap:break-word}.panel .ans{display:inline-block;background:#3ddc97;color:#0d1330;font-weight:900;border-radius:999px;padding:0 .6em;margin:.1em .1em;white-space:nowrap;box-shadow:0 0 0 3px rgba(61,220,151,.25);animation:ansPop .6s cubic-bezier(.2,1.6,.4,1) both}@keyframes ansPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}';document.head.appendChild(st);})();
 // ---------- Ablauf ----------
 let si=0, t0=0, tick=null, raf=0, sub=0;
 const dots=$('dots');
@@ -609,11 +633,11 @@ function show(i){if(i<0||i>=SCENES.length)return;
   si=i;sub=0;clearUI();cancelAnimationFrame(raf);while(svg.firstChild)svg.removeChild(svg.firstChild);
   $('chap').innerHTML=s.chap;
   tick=s.enter?s.enter():null;
-  if(s.cap){$('cap').innerHTML=s.cap;setTimeout(()=>{if(si===i)$('cap').classList.add('show');},s.capDelay||600);}
-  if(s.card){$('card').innerHTML=s.card;bindGuess();setTimeout(()=>{if(si===i)$('card').classList.add('show');},s.cardDelay||900);}
-  if(s.panel){$('panel').innerHTML=s.panel;$('panel').classList.add('show');}
+  if(s.cap){$('cap').innerHTML=s.cap;tidy($('cap'));setTimeout(()=>{if(si===i)$('cap').classList.add('show');},s.capDelay||600);}
+  if(s.card){$('card').innerHTML=s.card;tidy($('card'));bindGuess();setTimeout(()=>{if(si===i)$('card').classList.add('show');},s.cardDelay||900);}
+  if(s.panel){$('panel').innerHTML=s.panel;tidy($('panel'));$('panel').classList.add('show');}
   t0=performance.now();loop();updNav();}
-function loop(){raf=requestAnimationFrame(now=>{if(tick)tick((now-t0)/1000,sub);loop();});}
+function loop(){raf=requestAnimationFrame(now=>{if(tick){try{tick(Math.max(0,(now-t0)/1000),sub);}catch(e){if(!loop.w){loop.w=1;console.warn('Einstieg:',e);}}}loop();});}
 // Schritt-Anzeige: wie viele Klicks hat diese Folie, und läuft die Animation dieses Schritts noch?
 function stepDur(s,k){const d=s.dur;if(d==null)return 0.6;return Array.isArray(d)?(d[k]==null?0.6:d[k]):(k===0?d:0.6);}
 function renderSteps(){const s=SCENES[si],n=(s.subs||0)+1,box=$('steps');box.innerHTML='';
