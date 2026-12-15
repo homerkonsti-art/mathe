@@ -514,6 +514,28 @@ function craftTable(){const ticks=[];const d=defs();grad(d,'wood',[[0,'#d9a66b']
 function check(x,y,ok){const g=el('g',{transform:`translate(${x},${y})`,opacity:0});el('circle',{r:34,fill:ok?'#3ddc97':'#ff5d73',stroke:'#fff','stroke-width':4},g);
   el('path',{d:ok?'M-14,0 l9,10 l18,-20':'M-12,-12 l24,24 M12,-12 l-24,24',fill:'none',stroke:'#fff','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'},g);return g;}
 
+// ---------- Pizza (aus 1.4) ----------
+function slice(parent,r,i,seed){const g=el('g',{},parent);const a0=-90+i*90,a1=a0+90;const P=(a,k)=>[k*r*Math.cos(rad(a)),k*r*Math.sin(rad(a))];
+  const sec=(k,a,b)=>{const [x0,y0]=P(a,k),[x1,y1]=P(b,k);return `M0,0 L${x0},${y0} A${k*r},${k*r} 0 0 1 ${x1},${y1}Z`;};
+  el('path',{d:sec(1,a0,a1),fill:'#d9954a',stroke:'#9a5a22','stroke-width':3},g);el('path',{d:sec(.88,a0+1,a1-1),fill:'#d9482b'},g);el('path',{d:sec(.84,a0+2,a1-2),fill:'#ffd36b'},g);
+  const R=rng(seed||i+1);for(let k=0;k<3;k++){const a=rad(a0+15+R()*60),d=r*(.3+.42*R());const cx=d*Math.cos(a),cy=d*Math.sin(a);el('circle',{cx,cy,r:r*.12,fill:'#b8322a'},g);el('circle',{cx:cx-r*.03,cy:cy-r*.03,r:r*.025,fill:'#ff8a7a'},g);}
+  const a=rad(a0+45+R()*20-10),d=r*.55;el('ellipse',{cx:d*Math.cos(a),cy:d*Math.sin(a),rx:r*.07,ry:r*.04,fill:'#3f9b4a',transform:`rotate(${R()*180} ${d*Math.cos(a)} ${d*Math.sin(a)})`},g);return g;}
+function board(parent,cx,cy,r){const g=el('g',{transform:`translate(${cx},${cy})`},parent);el('rect',{x:r*.85,y:-r*.14,width:r*.9,height:r*.28,rx:r*.12,fill:'#b5793f'},g);el('circle',{r:r*1.12,fill:'#c98a4b',stroke:'#8a5427','stroke-width':4},g);
+  el('circle',{r:r*1.02,fill:'none',stroke:'#e0a96b','stroke-width':3,opacity:.6},g);return g;}
+
+// ---------- Schokolade (aus 1.6) ----------
+// Schokoladentafel W x H px, cols x rows Stücke
+function choco(parent,x,y,W,H,cols,rows,o){o=o||{};const g=el('g',{transform:`translate(${x},${y})`},parent);
+  if(!o.noFoil){el('rect',{x:-10,y:-10,width:W+20,height:H+20,rx:12,fill:'#d9dee8',stroke:'#aab2c4','stroke-width':3},g);}// Alufolie
+  if(!o.noFoil)for(let i=0;i<6;i++)el('path',{d:`M${-10+i*(W+20)/6},-10 l20,${H+20}`,stroke:'#fff','stroke-width':3,opacity:.5},g);
+  const sw=W/cols,sh=H/rows;const P=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p=el('g',{},g);const px=c*sw,py=r*sh;
+    el('rect',{x:px+2,y:py+2,width:sw-4,height:sh-4,rx:8,fill:o.col||'#5e321a'},p);el('rect',{x:px+10,y:py+10,width:sw-20,height:sh-20,rx:6,fill:o.col2||'#7a4423'},p);
+    el('path',{d:`M${px+12},${py+sh-12} L${px+12},${py+12} L${px+sw-12},${py+12}`,fill:'none',stroke:'#a86a3e','stroke-width':3,opacity:.7},p);
+    P.push({p,cx:px+sw/2,cy:py+sh/2});}
+  if(o.paper){el('rect',{x:W*.62,y:-16,width:W*.42,height:H+32,rx:6,fill:o.paper},g);el('rect',{x:W*.62,y:-16,width:12,height:H+32,fill:'#000',opacity:.12},g);txt(o.brand||'CHOCO',{x:W*.83,y:H/2+10,'text-anchor':'middle','font-size':28,'font-weight':900,fill:'#fff'},g);}
+  return {g,P,sw,sh};}
+
 // ===== Einstieg 2.8 (Klasse 6): Symmetrische Dreiecke – Der Falt-Test =====
 window.UNIT='';
 // Dreiecke
