@@ -612,20 +612,77 @@ const SCENES=[
   const s4=htxt('',P(0,4).x+150,P(0,4).y+34,24,'#ff6b9d');
   const ck=subClock();return (t,sub)=>{const u=ck(t,sub);const s0=sub===0?u:99;l1.__len=0;drawOn(l1,smooth(.4,2.4,s0));op(dots[0],smooth(1.2,1.5,s0));op(dots[1],smooth(2.3,2.6,s0));
     const s1=sub===1?u:sub>1?99:-1;op(l2,s1>0?1:0);l2.__len=0;drawOn(l2,smooth(.8,2.8,s1));s4.textContent=s1>.3?'Taxi startet bei 4 €':'';op(dots[2],smooth(1.6,1.9,s1));op(wrong,smooth(2.6,3,s1));op(dots[3],smooth(3.2,3.5,s1));};}},
-{chap:'🌕 Und was bringt uns das <span>heute</span>?',dur:10,
+{chap:'🌕 Und was bringt uns das <span>heute</span>?',subs:2,dur:[6,6.5,5],
  panel:`<div class="h">Und heute?</div>
-  <div class="line show">Gehst du immer gleich schnell, z. B. <b>5 km pro Stunde</b>, ist die Strecke <span class="y">direkt proportional</span> zur Zeit.</div>
-  <div class="line show">Zu Fuß zum <b>Mond</b> (384 400 km) bräuchtest du 384 400 : 5 = 76 880 Stunden – rund <span class="g big">9 Jahre</span>, ohne Pause!</div>
-  <div class="line show">So berechnen auch <b>Navi-Apps</b> deine Ankunftszeit.</div>`,
- enter(){bgRect('#070b1f');for(let i=0;i<120;i++){const R=rng(i+70);el('circle',{cx:R()*1600,cy:R()*900,r:R()*2+.5,fill:'#fff',opacity:.3+R()*.6});}
-  const d=defs();rgrad(d,'earth',[[0,'#6fd0ff'],[1,'#1f5fa8']]);rgrad(d,'moon',[[0,'#ffffff'],[1,'#b9c0cf']]);
-  const E=el('circle',{cx:150,cy:700,r:150,fill:'url(#earth)'});el('path',{d:'M60,640 Q110,600 160,640 Q200,680 150,720 Q90,740 60,700Z M180,580 Q230,560 260,610 Q240,640 200,630Z',fill:'#5fb350'});
-  const Mo=el('circle',{cx:820,cy:180,r:80,fill:'url(#moon)'});[[790,160,14],[840,200,10],[830,150,8]].forEach(([x,y,r])=>el('circle',{cx:x,cy:y,r,fill:'#a3aabb'}));
-  const path=el('path',{d:'M260,620 Q520,560 760,250',fill:'none',stroke:'#ffd23f','stroke-width':4,'stroke-dasharray':'10 12'});const L=path.getTotalLength?path.getTotalLength():800;
-  const KG=el('g',{});const k=sideKid(KG,{shirt:'#ff6b9d',hair:HR[1]});const km=htxt('',380,110,36,'#fff'),hr=htxt('',380,156,28,'#ffd23f');
-  return t=>{const p=smooth(.5,8,t);const P=path.getPointAtLength(L*p);const P2=path.getPointAtLength(Math.min(L,L*p+2));const ang=Math.atan2(P2.y-P.y,P2.x-P.x)*180/Math.PI;
-    KG.setAttribute('transform',`translate(${P.x},${P.y}) rotate(${ang*.3}) scale(.55)`);k.run(0,0,t*2.2);
-    const dkm=Math.round(384400*p),h=dkm/5;km.textContent=dkm.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' km';hr.textContent=t>8?'≈ 9 Jahre unterwegs! 🚶':Math.round(h).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' Stunden';};}},
+  <div class="line show">1969 haben die Astronauten von <b>Apollo&nbsp;11</b> einen Spiegel auf den Mond gestellt. Bis heute schießen Forscher Laserblitze darauf und stoppen die Zeit, bis das Licht wieder da ist: etwa <b>2,56&nbsp;Sekunden</b>.</div>
+  <div class="line" id="h1">Licht schafft in jeder Sekunde <b>300&nbsp;000&nbsp;km</b>. Doppelte Zeit – doppelte Strecke: <span class="y">direkt proportional</span>! 2,56&nbsp;s&nbsp;→ 768&nbsp;000&nbsp;km. Das ist hin <b>und</b> zurück, also: 768&nbsp;000&nbsp;km : 2 = <span class="g big">384&nbsp;000&nbsp;km</span> bis zum Mond.</div>
+  <div class="line s" id="h2">So kennt man die Entfernung zum Mond auf etwa <b>1&nbsp;Millimeter</b> genau – und weiß sogar: Der Mond entfernt sich jedes Jahr um <b>3,8&nbsp;cm</b> von uns.</div>`,
+ onSub(s){$('h1').classList.toggle('show',s>=1);$('h2').classList.toggle('show',s>=2);},
+ enter(){bgRect('#060a1c');const d=defs();
+  rgrad(d,'llE',[[0,'#8fdcff'],[.55,'#2f7de0'],[1,'#173f8c']]);rgrad(d,'llAtm',[[.9,'#7fd6ff',0],[.935,'#7fd6ff',.55],[1,'#7fd6ff',0]]);
+  rgrad(d,'llM',[[0,'#ffffff'],[.65,'#e1e5ee'],[1,'#a6aec0']]);rgrad(d,'llGl',[[0,'#b6ffc6',1],[.35,'#4dff7c',.6],[1,'#4dff7c',0]]);rgrad(d,'llMg',[[.8,'#fff8d0',0],[.9,'#fff8d0',.35],[1,'#fff8d0',0]]);
+  const ST=[];for(let i=0;i<150;i++){const R=rng(i+300);ST.push({e:el('circle',{cx:R()*1600,cy:R()*900,r:R()*1.8+.4,fill:'#fff'}),b:.25+R()*.6,w:1+R()*3,p:R()*6});}
+  // Mond
+  const MX=860,MY=210,MR=120;const MG=el('g',{});el('circle',{cx:0,cy:0,r:MR+26,fill:'url(#llMg)'},MG);el('circle',{cx:0,cy:0,r:MR,fill:'url(#llM)'},MG);
+  [[-40,-30,22],[30,40,15],[45,-50,11],[-10,60,9],[-62,25,13],[62,8,8],[5,-8,7]].forEach(([x,y,r])=>{el('circle',{cx:x,cy:y,r,fill:'#b7bdcb'},MG);el('circle',{cx:x+r*.22,cy:y+r*.22,r:r*.78,fill:'#c9ced9'},MG);});
+  el('path',{d:`M${MR*.2},${-MR*.98} A${MR},${MR} 0 0 1 ${MR*.2},${MR*.98} A${MR*.82},${MR} 0 0 0 ${MR*.2},${-MR*.98}Z`,fill:'#000',opacity:.18},MG);
+  // Erde (unten links)
+  const EX=150,EY=1120,ER=520;el('circle',{cx:EX,cy:EY,r:ER+40,fill:'url(#llAtm)'});el('circle',{cx:EX,cy:EY,r:ER,fill:'url(#llE)'});
+  const cid=uid('llc');const cp=el('clipPath',{id:cid},d);el('circle',{cx:EX,cy:EY,r:ER},cp);const EG=el('g',{'clip-path':`url(#${cid})`});
+  el('path',{d:'M-120,700 Q-20,640 90,660 Q170,676 150,720 Q120,760 40,770 Q-60,790 -120,760Z M300,640 Q380,612 470,650 Q520,676 500,720 Q450,760 380,745 Q310,720 300,640Z M560,770 Q600,740 640,780 L640,900 L560,900Z',fill:'#5fb350'},EG);
+  el('path',{d:'M-60,690 Q0,670 60,690 M360,660 Q410,650 450,672',fill:'none',stroke:'#4c9a40','stroke-width':10,'stroke-linecap':'round'},EG);
+  const CL=[0,1,2,3].map(i=>{const g=el('g',{opacity:.85},EG);el('ellipse',{cx:0,cy:0,rx:70+i*12,ry:16,fill:'#fff'},g);el('ellipse',{cx:30,cy:-10,rx:40,ry:14,fill:'#fff'},g);return g;});
+  el('circle',{cx:EX,cy:EY,r:ER,fill:'none',stroke:'#bfe9ff','stroke-width':3,opacity:.8});
+  // Sternwarte mit Laser
+  const DX=240,DY=608,DA=10;const dome=el('g',{transform:`translate(${DX},${DY}) rotate(${DA})`});el('rect',{x:-58,y:-12,width:116,height:30,rx:4,fill:'#d7dceb',stroke:'#0d1330','stroke-width':3},dome);
+  el('path',{d:'M-46,-12 A46,46 0 0 1 46,-12Z',fill:'#f4f6fb',stroke:'#0d1330','stroke-width':3},dome);el('path',{d:'M-8,-56 L8,-56 L8,-12 L-8,-12Z',fill:'#1d2433'},dome);
+  const lens=el('circle',{cx:0,cy:-50,r:7,fill:'#4dff7c'},dome);
+  const rad=DA*Math.PI/180;const L0={x:DX+50*Math.sin(rad),y:DY-50*Math.cos(rad)};
+  htxt('Sternwarte',DX+10,DY+58,24,'#fff');
+  // Spiegel auf dem Mond
+  const dx=L0.x-MX,dy=L0.y-MY,dl=Math.hypot(dx,dy);const ux=dx/dl,uy=dy/dl;const R0={x:MX+ux*MR,y:MY+uy*MR};
+  const ang=Math.atan2(uy,ux)*180/Math.PI;const refl=el('g',{transform:`translate(${R0.x},${R0.y}) rotate(${ang+90})`});el('rect',{x:-15,y:-4,width:30,height:12,fill:'#8a93a8',stroke:'#0d1330','stroke-width':2},refl);
+  for(let k=0;k<4;k++)el('rect',{x:-13+k*7,y:-2,width:5,height:8,fill:'#e9f3ff'},refl);
+  const sl=el('g',{});el('line',{x1:R0.x+8,y1:R0.y+12,x2:R0.x+44,y2:R0.y+66,stroke:'#fff','stroke-width':2.5},sl);htxt('Spiegel',R0.x+64,R0.y+84,24,'#fff',sl);
+  // Laserstrahl
+  const beam=el('line',{x1:L0.x,y1:L0.y,x2:L0.x,y2:L0.y,stroke:'#4dff7c','stroke-width':3,opacity:.5,'stroke-linecap':'round'});
+  const glow=el('circle',{r:34,fill:'url(#llGl)',opacity:0}),head=el('circle',{r:7,fill:'#eaffef',opacity:0});
+  const fl0=el('circle',{cx:L0.x,cy:L0.y,r:60,fill:'url(#llGl)',opacity:0}),fl1=el('circle',{cx:R0.x,cy:R0.y,r:60,fill:'url(#llGl)',opacity:0});
+  // Stoppuhr
+  const SW=el('g',{});el('rect',{x:56,y:84,width:330,height:104,rx:20,fill:'#0b0f24',stroke:'#4dff7c','stroke-width':4},SW);txt('⏱',{x:78,y:154,'font-size':46},SW);
+  const swt=txt('0,00 s',{x:362,y:156,'text-anchor':'end','font-size':54,'font-weight':900,fill:'#4dff7c','font-family':'ui-monospace,Menlo,Consolas,monospace'},SW);
+  const hz=el('g',{opacity:0});el('rect',{x:56,y:200,width:330,height:46,rx:23,fill:'#ffd23f'},hz);ctext('hin und zurück',221,223,26,{fill:'#0d1330'},hz);
+  // Tabelle (direkt proportional)
+  const TB=el('g',{opacity:0});el('rect',{x:480,y:450,width:560,height:350,rx:22,fill:'#0b0f24',stroke:'#3a4468','stroke-width':4},TB);
+  const C1=640,C2=830;ctext('Zeit',C1,486,26,{fill:'#aab4dc'},TB);ctext('Strecke',C2,486,26,{fill:'#aab4dc'},TB);el('line',{x1:590,y1:510,x2:915,y2:510,stroke:'#3a4468','stroke-width':3},TB);el('line',{x1:712,y1:470,x2:712,y2:690,stroke:'#3a4468','stroke-width':3},TB);
+  const rows=[['1 s','300 000 km',548],['2 s','600 000 km',604],['2,56 s','768 000 km',660]].map(([a,b,y])=>{const g=el('g',{opacity:0},TB);ctext(a,C1,y,30,{fill:'#fff'},g);ctext(b,C2,y,30,{fill:'#fff'},g);return g;});
+  const arr=(x,y0,y1,s,side,parent)=>{const g=el('g',{opacity:0},parent);el('path',{d:`M${x},${y0} Q${x+side*34},${(y0+y1)/2} ${x},${y1}`,fill:'none',stroke:'#ffd23f','stroke-width':3.5},g);
+    el('path',{d:`M${x},${y1} l${side*13},-5 l${-side*3},-12Z`,fill:'#ffd23f'},g);txt(s,{x:x+side*25,y:(y0+y1)/2+8,'text-anchor':side<0?'end':'start','font-size':22,'font-weight':900,fill:'#ffd23f'},g);return g;};
+  const a2=[arr(590,552,598,'· 2',-1,TB),arr(932,552,598,'· 2',1,TB)];const a256=[arr(590,556,654,'· 2,56',-1,TB),arr(932,556,654,'· 2,56',1,TB)];
+  const res=el('g',{opacity:0},TB);el('rect',{x:504,y:712,width:512,height:66,rx:16,fill:'#3ddc97'},res);ctext('768 000 km : 2 = 384 000 km',760,745,28,{fill:'#0d1330'},res);
+  // Strecke am Strahl
+  const lab=el('g',{opacity:0});const mx=(L0.x+R0.x)/2,my=(L0.y+R0.y)/2;htxt('384 000 km',mx-40,my-40,30,'#3ddc97',lab);
+  // Lupe auf den Spiegel (Teil 3)
+  const LU=el('g',{opacity:0});const LX=560,LY=150;el('line',{x1:LX+70,y1:LY+40,x2:R0.x-14,y2:R0.y-4,stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'6 6'},LU);
+  el('circle',{cx:LX,cy:LY,r:92,fill:'#5c6478',stroke:'#fff','stroke-width':6},LU);const cubes=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=LX-56+c*16,y=LY-56+r*16;if(Math.hypot(x+6-LX,y+6-LY)<84)cubes.push(el('circle',{cx:x+6,cy:y+6,r:6.5,fill:'#cfe3ff',stroke:'#2b3350','stroke-width':1.5},LU));}
+  htxt('Spiegel von Apollo 11',LX,LY+118,24,'#fff',LU);
+  const mm=el('g',{opacity:0});el('rect',{x:56,y:262,width:330,height:46,rx:23,fill:'#3ddc97'},mm);ctext('genau auf ≈ 1 mm',221,285,26,{fill:'#0d1330'},mm);
+  const away=el('g',{opacity:0});{const P1={x:MX-ux*(MR+10),y:MY-uy*(MR+10)},P2={x:P1.x-ux*64,y:P1.y-uy*64};el('line',{x1:P1.x,y1:P1.y,x2:P2.x,y2:P2.y,stroke:'#ffd23f','stroke-width':5,'stroke-linecap':'round'},away);
+    const a=Math.atan2(-uy,-ux);el('path',{d:`M${P2.x+Math.cos(a)*14},${P2.y+Math.sin(a)*14} L${P2.x+Math.cos(a+2.4)*14},${P2.y+Math.sin(a+2.4)*14} L${P2.x+Math.cos(a-2.4)*14},${P2.y+Math.sin(a-2.4)*14}Z`,fill:'#ffd23f'},away);}
+  htxt('+ 3,8 cm pro Jahr',935,46,26,'#ffd23f',away);
+  htxt('nicht maßstabsgetreu',120,872,18,'#cfe3ff');
+  const ck=subClock();
+  const shot=(tt)=>{const T=1.28;if(tt<0||tt>2*T+.6){op(glow,0);op(head,0);return -1;}const p=tt<T?tt/T:tt<2*T?1-(tt-T)/T:0;const x=lerp(L0.x,R0.x,p),y=lerp(L0.y,R0.y,p);
+    op(glow,tt<2*T?1:0);op(head,tt<2*T?1:0);glow.setAttribute('cx',x);glow.setAttribute('cy',y);head.setAttribute('cx',x);head.setAttribute('cy',y);
+    op(fl1,Math.max(0,1-Math.abs(tt-T)*4));op(fl0,Math.max(0,1-Math.abs(tt)*5)+Math.max(0,1-Math.abs(tt-2*T)*4));return p;};
+  return (t,sub)=>{const u=ck(t,sub);ST.forEach(s=>op(s.e,s.b+.3*Math.sin(t*s.w+s.p)));CL.forEach((c,i)=>c.setAttribute('transform',`translate(${(-200+i*260+t*14)%900-60},${650+i*38})`));
+    let tt;if(sub===0){tt=u-.8;const p=shot(tt);const sw=Math.min(2.56,Math.max(0,tt));swt.textContent=sw.toFixed(2).replace('.',',')+' s';
+      beam.setAttribute('x2',tt<0?L0.x:tt<1.28?lerp(L0.x,R0.x,p):R0.x);beam.setAttribute('y2',tt<0?L0.y:tt<1.28?lerp(L0.y,R0.y,p):R0.y);op(beam,tt<0?0:.45);op(hz,smooth(2.7,3.2,tt));op(sl,smooth(1.0,1.6,tt));}
+    else{tt=(u%3.2)-.3;shot(tt);swt.textContent='2,56 s';beam.setAttribute('x2',R0.x);beam.setAttribute('y2',R0.y);op(beam,.35);op(hz,1);op(sl,sub===1?1:0);}
+    op(lens,.6+.4*Math.sin(t*6));
+    const w=sub===1?u:sub>1?99:-1;op(TB,smooth(0,.5,w));rows.forEach((r,i)=>op(r,smooth([.6,1.8,3.0][i],[.6,1.8,3.0][i]+.4,w)));a256.forEach(a=>op(a,smooth(2.7,3.1,w)));op(res,smooth(4.2,4.7,w));a2.forEach(a=>op(a,smooth(1.5,1.9,w)*(1-smooth(2.5,2.8,w))));op(lab,smooth(4.6,5.1,w));
+    const z=sub===2?u:-1;op(LU,smooth(.2,.8,z));cubes.forEach((c,i)=>c.setAttribute('fill',(Math.sin(t*3+i*.7)>.85)?'#ffffff':'#cfe3ff'));op(mm,smooth(1.2,1.6,z));op(away,smooth(2.2,2.7,z));
+    MG.setAttribute('transform',`translate(${MX},${MY})`);};}},
 ];
 // ---------- Typografie: Terme, Einheiten und „Antwort ②“ nicht umbrechen ----------
 function tidy(root){if(!root)return;const NB='\u00A0';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);

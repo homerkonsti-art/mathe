@@ -282,23 +282,40 @@ const SCENES=[
     let caught=0,tried=0;MQ.forEach((m,i)=>{const done=v/step>i+1,esc=i===12;if(done){tried++;if(!esc)caught++;}const jx=6*Math.sin(t*7+m.p),jy=6*Math.cos(t*6+m.p);m.g.setAttribute('transform',`translate(${m.x+jx+(esc&&done?60*Math.min(1,(v/step-i-1)):0)},${m.y+jy-(esc&&done?80*Math.min(1,(v/step-i-1)):0)})`);op(m.g,sub===0?(done&&!esc?0:1):0);});
     ctx.textContent=`Gefangen: ${caught} von ${tried}`;op(cnt,sub===0?1:0);op(dr,sub===0?1:0);
     const b=sub>=1?smooth(0,.6,sub===1?u:9):0;op(bars,b);const w=sub===1?u:(sub>=2?9:0);SEG.forEach(s=>{const k=smooth(.5+s.i*.8+s.k*.02,.9+s.i*.8+s.k*.02,w);op(s.e,k);if(s.on&&sub>=2)s.e.setAttribute('opacity',.75+.25*Math.sin(t*3+s.i));});};}},
-{chap:'👍 Und was bringt uns das <span>heute</span>?',subs:2,dur:[5.5,5.5,2.5],
+{chap:'🎮 Und was bringt uns das <span>heute</span>?',subs:2,dur:[5.5,6,3.5],
  panel:`<div class="h">Und heute?</div>
-  <div class="line show">Video-Plattformen und Spiele-Stores sortieren nach <b>Beliebtheit</b>. Was ist beliebter: <b>7</b> Daumen hoch von <b>10</b> – oder <b>18</b> von <b>25</b>?</div>
-  <div class="line" id="h1">Die App vergleicht nicht die Anzahl, sondern den <b>Anteil</b>: ${F(7,10)} gegen ${F(18,25)}. Ganz knapp – aber ${F(18,25)} ist größer und rutscht auf <span class="g">Platz 1</span>.</div>
-  <div class="line s" id="h2">Ein Bruchvergleich entscheidet also mit, welches Video dir als Erstes vorgeschlagen wird.</div>`,
+  <div class="line show">Im Spiele-Shop <b>Steam</b> stehen bei jedem Spiel die Bewertungen der Spieler. Spiel A: <b>45</b> von <b>50</b> finden es gut. Spiel B: <b>400</b> von <b>500</b>. Welches Spiel kommt besser an?</div>
+  <div class="line" id="h1">B hat viel mehr Daumen hoch. Es zählt aber der <b>Anteil</b>: <span style="white-space:nowrap">${F(45,50)} = ${F(9,10)}</span> und <span style="white-space:nowrap">${F(400,500)} = ${F(4,5)} = ${F(8,10)}</span>. Also ist ${F(9,10)} größer – Spiel A gefällt <span class="g">mehr Spielern</span>!</div>
+  <div class="line s" id="h2">Steam rechnet die Anteile sogar für dich aus: 90&nbsp;von&nbsp;100 gegen 80&nbsp;von&nbsp;100, also <b>90&nbsp;%</b> gegen <b>80&nbsp;%</b> positiv. Bevor du dein Taschengeld ausgibst: erst Brüche vergleichen!</div>`,
  onSub(s){$('h1').classList.toggle('show',s>=1);$('h2').classList.toggle('show',s>=2);},
- enter(){bgRect('#141a3a');el('rect',{x:226,y:84,width:628,height:700,rx:36,fill:'#0b0f24',stroke:'#3a4468','stroke-width':6});el('rect',{x:226,y:84,width:628,height:66,rx:30,fill:'#1d2452'});ctext('Beliebt bei dir',540,118,30,{fill:'#fff'});
-  const V=[{n:7,d:10,c1:'#ff9f43',c2:'#ff5d8f',t:'Trickshots'},{n:18,d:25,c1:'#4cc9f0',c2:'#7b5cff',t:'Parkour-Run'}].map((v,i)=>{const g=el('g',{});const id=uid('th');grad(defs(),id,[[0,v.c1],[1,v.c2]],'1','1');
-    el('rect',{x:-284,y:-140,width:568,height:280,rx:22,fill:'#161c40',stroke:'#3a4468','stroke-width':3},g);el('rect',{x:-268,y:-124,width:250,height:150,rx:14,fill:`url(#${id})`},g);el('circle',{cx:-143,cy:-49,r:32,fill:'#000',opacity:.35},g);el('path',{d:'M-153,-67 L-153,-31 L-121,-49Z',fill:'#fff'},g);
-    txt(v.t,{x:0,y:-88,'font-size':32,'font-weight':900,fill:'#fff'},g);txt('👍',{x:0,y:-28,'font-size':40},g);const ct=txt('',{x:56,y:-30,'font-size':30,'font-weight':900,fill:'#ffd23f'},g);
-    el('rect',{x:-268,y:56,width:536,height:34,rx:17,fill:'#2b3350'},g);const bar=el('rect',{x:-268,y:56,width:0,height:34,rx:17,fill:'#3ddc97'},g);const fr=el('g',{opacity:0},g);svgFrac(fr,244,-84,v.n,v.d,30,'#fff');
-    const rk=el('g',{},g);el('circle',{cx:-254,cy:-112,r:30,fill:'#ffd23f',stroke:'#0d1330','stroke-width':4},rk);const rt=ctext('1',-254,-112,34,{fill:'#0d1330'},rk);const pc=txt('',{x:268,y:124,'font-size':26,'font-weight':900,fill:'#3ddc97','text-anchor':'end'},g);return Object.assign(v,{g,ct,bar,fr,rt,pc,rk});});
+ enter(){bgRect('#141a3a');const d=defs();el('rect',{x:226,y:84,width:628,height:700,rx:36,fill:'#0b0f24',stroke:'#3a4468','stroke-width':6});el('rect',{x:226,y:84,width:628,height:66,rx:30,fill:'#1d2452'});el('rect',{x:226,y:120,width:628,height:30,fill:'#1d2452'});
+  txt('🎮 Spiele-Shop',{x:256,y:128,'font-size':28,'font-weight':900,fill:'#fff'});const sortT=txt('',{x:826,y:127,'text-anchor':'end','font-size':22,'font-weight':800,fill:'#9fe3ff'});
+  const thumbA=(g,id)=>{grad(d,id,[[0,'#1b1f5e'],[1,'#7b5cff']],'1','1');el('rect',{x:-268,y:-124,width:250,height:150,rx:14,fill:`url(#${id})`},g);const R=rng(31);for(let i=0;i<22;i++)el('circle',{cx:-262+R()*238,cy:-118+R()*138,r:R()*2+.8,fill:'#fff',opacity:.8},g);
+    el('circle',{cx:-62,cy:-86,r:22,fill:'#ff9f43'},g);el('ellipse',{cx:-62,cy:-86,rx:36,ry:8,fill:'none',stroke:'#ffd23f','stroke-width':4,transform:'rotate(-18,-62,-86)'},g);
+    const rk=el('g',{transform:'translate(-160,-44) rotate(35)'},g);el('path',{d:'M-10,30 Q0,66 10,30Z',fill:'#ff9f43'},rk);el('path',{d:'M-5,30 Q0,50 5,30Z',fill:'#ffd23f'},rk);
+    el('path',{d:'M-16,6 L-30,34 L-16,30Z M16,6 L30,34 L16,30Z',fill:'#ff5d73',stroke:'#0d1330','stroke-width':2.5,'stroke-linejoin':'round'},rk);
+    el('path',{d:'M0,-56 Q17,-36 17,0 L17,30 L-17,30 L-17,0 Q-17,-36 0,-56Z',fill:'#f4f6fb',stroke:'#0d1330','stroke-width':3},rk);el('circle',{cx:0,cy:-12,r:8,fill:'#4cc9f0',stroke:'#0d1330','stroke-width':2.5},rk);};
+  const thumbB=(g,id)=>{grad(d,id,[[0,'#7fc8ff'],[1,'#d6efff']],'0','1');el('rect',{x:-268,y:-124,width:250,height:150,rx:14,fill:`url(#${id})`},g);el('path',{d:'M-268,6 Q-200,-14 -130,0 Q-70,10 -18,-6 L-18,12 Q-18,26 -32,26 L-254,26 Q-268,26 -268,12Z',fill:'#5fb350'},g);
+    const c=el('g',{transform:'translate(-143,-2)'},g);el('rect',{x:-60,y:-60,width:120,height:60,fill:'#9aa5b8',stroke:'#0d1330','stroke-width':3},c);[-60,30].forEach(x=>{el('rect',{x,y:-96,width:30,height:96,fill:'#aab4c6',stroke:'#0d1330','stroke-width':3},c);for(let k=0;k<3;k++)el('rect',{x:x+k*11-1,y:-104,width:8,height:10,fill:'#aab4c6',stroke:'#0d1330','stroke-width':2},c);});
+    el('path',{d:'M-14,0 L-14,-26 Q0,-40 14,-26 L14,0Z',fill:'#5b3a1c',stroke:'#0d1330','stroke-width':2.5},c);el('path',{d:'M45,-96 L45,-122 L66,-114 L45,-106',fill:'#ff5d73',stroke:'#0d1330','stroke-width':2},c);};
+  const V=[{n:45,d:50,t:'Sternenpiloten',k:'A',th:thumbA,ch:[[45,50],[9,10]]},{n:400,d:500,t:'Ritterburg',k:'B',th:thumbB,ch:[[400,500],[4,5],[8,10]]}].map((v,i)=>{const g=el('g',{});
+    el('rect',{x:-284,y:-140,width:568,height:280,rx:22,fill:'#161c40',stroke:'#3a4468','stroke-width':3},g);v.th(g,uid('th'));
+    txt(v.t,{x:0,y:-88,'font-size':32,'font-weight':900,fill:'#fff'},g);txt('Spiel '+v.k,{x:0,y:-122,'font-size':20,'font-weight':800,fill:'#9fe3ff'},g);
+    const cg=el('g',{},g);txt('👍',{x:0,y:-28,'font-size':36},cg);const ct=txt('',{x:52,y:-32,'font-size':30,'font-weight':900,fill:'#ffd23f'},cg);
+    const chg=el('g',{opacity:0},g);let x=0;v.ch.forEach(([a,b],j)=>{const w=Math.max(String(a).length,String(b).length)*26*.62+26*.3;if(j){ctext('=',x+14,-20,28,{fill:'#fff'},chg);x+=28;}
+      svgFrac(chg,x+w/2,-20,a,b,26,j===v.ch.length-1?(i?'#ffd23f':'#3ddc97'):'#fff');x+=w+8;});
+    el('rect',{x:-268,y:56,width:536,height:34,rx:17,fill:'#2b3350'},g);const bar=el('rect',{x:-268,y:56,width:0,height:34,rx:17,fill:i?'#ffd23f':'#3ddc97'},g);
+    const rk=el('g',{},g);el('circle',{cx:-254,cy:-112,r:30,fill:'#ffd23f',stroke:'#0d1330','stroke-width':4},rk);const rt=ctext('',-254,-112,34,{fill:'#0d1330'},rk);
+    const pc=txt('',{x:268,y:124,'font-size':26,'font-weight':900,fill:i?'#ffd23f':'#3ddc97','text-anchor':'end'},g);return Object.assign(v,{g,cg,ct,chg,bar,rt,pc,rk,i});});
   const ck=subClock();
-  return (t,sub)=>{const u=ck(t,sub);const sw=sub>=1?smooth(3.2,4.2,sub===1?u:9):0;V.forEach((v,i)=>{const y0=310+i*310,y1=310+(1-i)*310;v.g.setAttribute('transform',`translate(540,${lerp(y0,y1,sw)}) scale(${1+(i===1?.03*Math.sin(Math.PI*sw):0)})`);
-      const k=sub===0?smooth(.6+i*.4,3.6+i*.4,u):1;const up=Math.round(v.n*k),all=Math.round(v.d*k);v.ct.textContent=`${up} von ${all}`;
-      const b=sub>=1?smooth(.8,2.6,sub===1?u:9):0;v.bar.setAttribute('width',536*v.n/v.d*b);op(v.fr,sub>=1?smooth(.3,.8,sub===1?u:9):0);v.pc.textContent=b>.98?`${Math.round(100*v.n/v.d)} von 100`:'';v.rt.textContent=String(((sw>.5?1-i:i))+1);
-      v.rk.setAttribute('transform',`translate(-254,-112) scale(${1+(sub>=1&&sw>.9&&i===1?.15*Math.abs(Math.sin(t*3)):0)}) translate(254,112)`);});};}}
+  return (t,sub)=>{const u=ck(t,sub);const w1=sub===1?u:sub>1?99:-1;const sw=smooth(3.4,4.4,w1);sortT.textContent=sw>.5?'sortiert nach: Anteil 👍':'sortiert nach: Anzahl 👍';
+    V.forEach(v=>{const top=v.i===1;const y0=top?310:620,y1=top?620:310;v.g.setAttribute('transform',`translate(540,${lerp(y0,y1,sw)}) scale(${1+(v.i===0?.03*Math.sin(Math.PI*sw):0)})`);
+      const k=sub===0?smooth(.6+v.i*.5,3.4+v.i*.5,u):1;v.ct.textContent=`${Math.round(v.n*k)} von ${Math.round(v.d*k)}`;
+      const f=smooth(.2,.7,w1);op(v.cg,1-f);op(v.chg,f);const b=smooth(.8,2.6,w1);v.bar.setAttribute('width',536*v.n/v.d*b);
+      v.pc.textContent=b>.98?(sub>=2?`${Math.round(100*v.n/v.d)} % positiv`:`${Math.round(100*v.n/v.d)} von 100`):'';
+      const rank=sw>.5?(v.i===0?1:2):(v.i===0?2:1);v.rt.textContent=String(rank);
+      v.rk.setAttribute('transform',`translate(-254,-112) scale(${1+(sw>.9&&v.i===0?.15*Math.abs(Math.sin(t*3)):0)}) translate(254,112)`);
+      if(sub>=2&&v.i===0)op(v.bar,.75+.25*Math.sin(t*5));else op(v.bar,1);});};}},
 ];
 
 // ---------- Typografie: Terme, Einheiten und „Antwort ②“ nicht umbrechen ----------

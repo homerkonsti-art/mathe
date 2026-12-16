@@ -602,26 +602,90 @@ const SCENES=[
     const f=smooth(.8,1.8,s0);const f1=smooth(1.8,2.3,s0);A.items.forEach(o=>{if(o.isX){o.e.setAttribute('transform',`translate(${o.x},${-160*f})`);op(o.e,1-f);}else o.e.setAttribute('transform',`translate(${o.x-o.sh*f1},0)`);});rA.textContent=s0>2.2?'5 = 6 ✗ immer falsch → L = { }':'';
     const s1=sub===1?u:sub>1?99:-1;op(B.g,sub>=1?1:.25);const mg=smooth(.3,1.1,s1);const mx=merge[1].x;merge.forEach((o,i)=>{o.e.setAttribute('transform',`translate(${lerp(o.x,mx,mg)},0) scale(${1-mg*.5})`);op(o.e,1-mg);});six.setAttribute('transform',`translate(${mx},0) scale(${mg})`);op(six,mg);
     mB.textContent=s1>1.4?'| − x':'';const f2=smooth(1.8,2.8,s1),f3=smooth(2.8,3.2,s1);B.items.forEach((o,i)=>{if(o.isX){o.e.setAttribute('transform',`translate(${o.x},${-160*f2})`);op(o.e,1-f2);}else if(i<6)o.e.setAttribute('transform',`translate(${o.x-o.sh*f3},0)`);});if(s1>=0){const E=B.items[3];six.setAttribute('transform',`translate(${lerp(mx,E.x-E.sh+35+43,f3)},0) scale(${mg})`);}rB.textContent=s1>3.1?'6 = 6 ✓ immer wahr → jede Zahl passt':'';};}},
-{chap:'🗺️ Und was bringt uns das <span>heute</span>?',dur:9,
+{chap:'🛰️ Und was bringt uns das <span>heute</span>?',subs:2,dur:[8,6,6.5],
  panel:`<div class="h">Und heute?</div>
-  <div class="line show">Auch Computer stoßen auf Aufgaben ohne Lösung: Frag eine Navi-App nach einer <b>Autoroute nach Helgoland</b>.</div>
-  <div class="line show">Antwort: <span class="p">„Keine Route gefunden“</span> – die Insel ist autofrei und hat keine Brücke. <span class="y" style="white-space:nowrap">L = { }</span> 😉</div>
-  <div class="line show"><span class="s">Gute Programme erkennen, wann es keine Lösung gibt, statt endlos zu suchen.</span></div>`,
- enter(){bgRect('#9fd3f5');const wv=[0,1,2,3,4].map(i=>el('path',{fill:'none',stroke:'#c9ecff','stroke-width':4,opacity:.8}));
-  el('path',{d:'M-200,560 Q100,520 300,600 Q500,680 700,640 Q850,610 960,700 L960,1000 L-200,1000Z',fill:'#b9df8a',stroke:'#e8d7a0','stroke-width':10});
-  const isl=el('g',{transform:'translate(420,200)'});el('path',{d:'M-90,10 Q-80,-50 0,-60 Q80,-50 90,0 Q70,50 0,46 Q-70,50 -90,10Z',fill:'#c9a46a',stroke:'#e8d7a0','stroke-width':8},isl);el('path',{d:'M-70,0 Q-50,-40 0,-44 Q50,-36 64,-4 Q40,30 -10,28 Q-56,30 -70,0Z',fill:'#7fbf5f'},isl);
-  const lh=el('g',{transform:'translate(40,-20)'},isl);el('rect',{x:-8,y:-50,width:16,height:50,fill:'#fff'},lh);el('rect',{x:-8,y:-38,width:16,height:10,fill:'#e53950'},lh);el('rect',{x:-10,y:-58,width:20,height:10,fill:'#ffd23f'},lh);
-  ctext('Helgoland',420,300,28,{fill:'#1d2433'});
-  const car=el('g',{});el('rect',{x:-34,y:-18,width:68,height:30,rx:10,fill:'#e53950',stroke:'#1d2433','stroke-width':3},car);el('rect',{x:-18,y:-32,width:36,height:18,rx:6,fill:'#e53950',stroke:'#1d2433','stroke-width':3},car);[-18,18].forEach(x=>el('circle',{cx:x,cy:14,r:9,fill:'#1d2433'},car));
-  const route=el('path',{d:'M180,800 Q300,720 420,640',fill:'none',stroke:'#4c6ef5','stroke-width':10,'stroke-linecap':'round','stroke-dasharray':'2 18'});
-  const q=htxt('?',470,560,70,'#e53950',svg,{stroke:'#fff'});
-  const P=phone(svg,760,460,210,'#fff');const sp=el('g',{transform:'translate(0,-60)'},P.g);for(let k=0;k<10;k++)el('rect',{x:-5,y:-40,width:10,height:22,rx:5,fill:'#4c6ef5',opacity:(k+1)/10,transform:`rotate(${k*36})`},sp);
-  const st=txt('Suche Route …',{x:0,y:20,'text-anchor':'middle','font-size':20,'font-weight':900,fill:'#1d2433'},P.g);const no=el('g',{opacity:0},P.g);el('circle',{cx:0,cy:-60,r:46,fill:'#ff5d73'},no);ctext('✗',0,-58,50,{fill:'#fff'},no);
-  const st2=txt('',{x:0,y:60,'text-anchor':'middle','font-size':26,'font-weight':900,fill:'#e53950'},P.g);const boat=el('g',{opacity:0});el('path',{d:'M-50,0 L50,0 L36,22 L-36,22Z',fill:'#fff',stroke:'#1d2433','stroke-width':3},boat);el('rect',{x:-16,y:-24,width:32,height:24,fill:'#4cc9f0',stroke:'#1d2433','stroke-width':3},boat);
-  return t=>{wv.forEach((w,i)=>{let s='';for(let x=-200;x<=1000;x+=40)s+=(x===-200?'M':'L')+x+','+(80+i*100+8*Math.sin(x*.02+t*1.5+i));w.setAttribute('d',s);});
-    const c=smooth(.3,2.4,t);const P0=V(180,800),P1=V(420,640);car.setAttribute('transform',`translate(${lerp(P0.x,P1.x,c)},${lerp(P0.y,P1.y,c)-20}) rotate(-30)`);route.setAttribute('stroke-dashoffset',-t*40);
-    op(q,t>2.6?.5+.5*Math.sin(t*6):0);sp.setAttribute('transform',`translate(0,-60) rotate(${t*360})`);op(sp,t<4.5?1:0);op(no,smooth(4.5,4.8,t));st.textContent=t<4.5?'Suche Route …':'Keine Route';st2.textContent=t>4.8?'L = { } 😉':'';
-    op(boat,smooth(6,6.5,t));boat.setAttribute('transform',`translate(${lerp(600,540,smooth(6,9,t))},${lerp(440,240,smooth(6,9,t))+4*Math.sin(t*4)})`);};}},
+  <div class="line show">Satellitenschüsseln auf den Dächern bewegen sich nie. Warum? Der Fernsehsatellit <b>Astra</b> kreist in 36&nbsp;000&nbsp;km Höhe genau so schnell um die Erde, wie sie sich dreht: <b>15° pro Stunde</b>. Er steht bei 19°&nbsp;Ost, Deutschland liegt bei etwa 10°&nbsp;Ost.</div>
+  <div class="line" id="h1">Wann holt Deutschland den Satelliten ein?<br><span style="white-space:nowrap">10 + 15 · x = 19 + 15 · x</span> <span style="white-space:nowrap">| − 15 · x</span><br>10 = 19 – <span class="p">immer falsch</span>! <span class="p big" style="white-space:nowrap">L = { }</span> – nie!</div>
+  <div class="line s" id="h2">Der Abstand bleibt immer 9°: <span style="white-space:nowrap">10 + 15 · x + 9 = 19 + 15 · x</span> stimmt für <b>jedes</b> x – <span class="g">unendlich viele Lösungen</span>. Darum muss sich die Schüssel nie drehen.</div>`,
+ onSub(s){$('h1').classList.toggle('show',s>=1);$('h2').classList.toggle('show',s>=2);},
+ enter(){bgRect('#050920');const d=defs();
+  rgrad(d,'gsE',[[0,'#69c2ff'],[.7,'#2a6fd0'],[1,'#163f8f']]);rgrad(d,'gsAtm',[[.84,'#7fd6ff',0],[.88,'#7fd6ff',.55],[1,'#7fd6ff',0]]);rgrad(d,'gsSun',[[0,'#fff6c4',.9],[.3,'#ffd23f',.45],[1,'#ffd23f',0]]);
+  const ST=[];for(let i=0;i<160;i++){const R=rng(i+500);ST.push({e:el('circle',{cx:R()*1600,cy:R()*900,r:R()*1.7+.4,fill:'#fff'}),b:.25+R()*.6,w:1+R()*3,p:R()*6});}
+  el('circle',{cx:-80,cy:430,r:300,fill:'url(#gsSun)'});el('circle',{cx:-80,cy:430,r:96,fill:'#fff3b0'});
+  const CX=410,CY=440,ER=150,OR=290;
+  txt('Blick von oben auf den Nordpol',{x:24,y:96,'font-size':20,'font-weight':700,fill:'#8b93b8'});txt('nicht maßstabsgetreu',{x:24,y:120,'font-size':18,'font-weight':700,fill:'#6f78a0'});
+  el('circle',{cx:CX,cy:CY,r:OR,fill:'none',stroke:'#8b93b8','stroke-width':2.5,'stroke-dasharray':'4 12',opacity:.85});
+  el('circle',{cx:CX,cy:CY,r:ER*1.19,fill:'url(#gsAtm)'});el('circle',{cx:CX,cy:CY,r:ER,fill:'url(#gsE)'});
+  const cid=uid('gsc');const cp=el('clipPath',{id:cid},d);el('circle',{cx:CX,cy:CY,r:ER},cp);const EG=el('g',{'clip-path':`url(#${cid})`});const LG=el('g',{},EG);
+  const P=(lat,lon)=>{const r=ER*Math.cos(lat*Math.PI/180),a=lon*Math.PI/180;return [CX+r*Math.cos(a),CY-r*Math.sin(a)];};
+  const poly=(pts,fill)=>el('path',{d:'M'+pts.map(([la,lo])=>P(la,lo).map(v=>v.toFixed(1)).join(',')).join(' L')+'Z',fill,stroke:'#3f8f3a','stroke-width':2,'stroke-linejoin':'round'},LG);
+  poly([[71,25],[70,15],[64,9],[59,5],[57,-6],[50,-5],[43,-9],[36,-6],[37,10],[40,18],[45,13],[41,28],[46,38],[55,38],[65,40],[70,30]],'#5fb350');
+  poly([[70,40],[76,100],[72,140],[66,172],[60,162],[52,142],[40,130],[22,110],[8,104],[20,90],[8,78],[22,70],[25,57],[40,50],[46,38],[55,38],[65,40]],'#6cbf55');
+  poly([[37,-6],[37,10],[31,32],[12,44],[2,42],[0,9],[5,-8],[15,-17],[28,-13]],'#c9b06a');
+  poly([[70,-160],[72,-120],[77,-90],[70,-70],[60,-64],[47,-53],[42,-70],[30,-81],[25,-80],[18,-95],[15,-90],[8,-78],[20,-105],[32,-117],[48,-125],[58,-138],[60,-150],[65,-168]],'#5fb350');
+  poly([[12,-72],[8,-60],[0,-50],[0,-80],[8,-78]],'#6cbf55');
+  poly([[83,-35],[80,-18],[70,-22],[60,-43],[70,-55],[78,-70]],'#eef6ff');
+  el('circle',{cx:CX,cy:CY,r:ER*Math.cos(80*Math.PI/180),fill:'#eef6ff',opacity:.95},LG);
+  const [gx,gy]=P(51,10);const pin=el('g',{},LG);el('circle',{cx:gx,cy:gy,r:9,fill:'#ff3b5c',stroke:'#fff','stroke-width':3},pin);
+  el('path',{d:`M${CX},${CY-ER} A${ER},${ER} 0 0 1 ${CX},${CY+ER}Z`,fill:'#020514',opacity:.5});
+  el('circle',{cx:CX,cy:CY,r:ER,fill:'none',stroke:'#bfe9ff','stroke-width':2.5,opacity:.8});
+  // Drehpfeile (gegen den Uhrzeigersinn)
+  const rarc=(r,a0,a1,col,lbl,lr)=>{const g=el('g',{});const p=a=>[CX+r*Math.cos(a*Math.PI/180),CY-r*Math.sin(a*Math.PI/180)];const [x0,y0]=p(a0),[x1,y1]=p(a1);
+    el('path',{d:`M${x0},${y0} A${r},${r} 0 0 0 ${x1},${y1}`,fill:'none',stroke:col,'stroke-width':5,'stroke-linecap':'round'},g);const t=(a1+90)*Math.PI/180;
+    el('path',{d:`M${x1+10*Math.cos(t)},${y1-10*Math.sin(t)} L${x1+9*Math.cos(t+2.3)},${y1-9*Math.sin(t+2.3)} M${x1+10*Math.cos(t)},${y1-10*Math.sin(t)} L${x1+9*Math.cos(t-2.3)},${y1-9*Math.sin(t-2.3)}`,stroke:col,'stroke-width':5,'stroke-linecap':'round',fill:'none'},g);
+    return g;};
+  rarc(ER+22,212,248,'#9fe3ff');rarc(OR+20,222,246,'#ffd23f');
+  // Satellit
+  const SAT=el('g',{});const SB=el('g',{},SAT);
+  [-1,1].forEach(s=>{el('rect',{x:-7,y:s>0?14:-58,width:14,height:44,fill:'#2b5fb3',stroke:'#cfe3ff','stroke-width':2},SB);for(let k=1;k<4;k++)el('line',{x1:-7,y1:(s>0?14:-58)+k*11,x2:7,y2:(s>0?14:-58)+k*11,stroke:'#cfe3ff','stroke-width':1.2},SB);});
+  el('rect',{x:-13,y:-14,width:26,height:28,rx:3,fill:'#e0b13a',stroke:'#7a5a12','stroke-width':2},SB);el('path',{d:'M-13,-9 A14,14 0 0 0 -13,9 L-24,0Z',fill:'#f4f6fb',stroke:'#5b6178','stroke-width':2},SB);
+  const satL=htxt('Astra',0,0,26,'#ffd23f'),gerL=htxt('Deutschland',0,0,20,'#fff');
+  // Signal und Winkel
+  const sig=el('line',{stroke:'#ffd23f','stroke-width':3,'stroke-dasharray':'8 10',opacity:.9});
+  const WG=el('g',{opacity:0});const rl1=el('line',{stroke:'#ff5d73','stroke-width':2.5,'stroke-dasharray':'5 7',opacity:.9},WG),tick=el('line',{stroke:'#ff5d73','stroke-width':5,'stroke-linecap':'round'},WG);const warc=el('path',{fill:'none',stroke:'#3ddc97','stroke-width':7,'stroke-linecap':'round'},WG);const wl=htxt('9°',0,0,26,'#3ddc97',WG);
+  // Anzeige
+  const HD=el('g',{});el('rect',{x:760,y:126,width:280,height:290,rx:20,fill:'#0b0f24',stroke:'#3a4468','stroke-width':4},HD);
+  const hx=txt('',{x:780,y:168,'font-size':30,'font-weight':900,fill:'#fff'},HD);txt('beide: 15° pro Stunde',{x:780,y:198,'font-size':20,'font-weight':800,fill:'#9fe3ff'},HD);
+  el('circle',{cx:790,cy:230,r:9,fill:'#ff3b5c'},HD);txt('Deutschland',{x:808,y:239,'font-size':22,'font-weight':800,fill:'#cfd7ff'},HD);
+  el('circle',{cx:790,cy:300,r:9,fill:'#ffd23f'},HD);txt('Astra',{x:808,y:309,'font-size':22,'font-weight':800,fill:'#cfd7ff'},HD);
+  const hg=txt('',{x:1022,y:272,'text-anchor':'end','font-size':24,'font-weight':900,fill:'#ff8fa0'},HD),hs=txt('',{x:1022,y:342,'text-anchor':'end','font-size':24,'font-weight':900,fill:'#ffd23f'},HD);
+  el('line',{x1:780,y1:358,x2:1020,y2:358,stroke:'#3a4468','stroke-width':2},HD);txt('Abstand',{x:780,y:394,'font-size':22,'font-weight':800,fill:'#cfd7ff'},HD);const ha=txt('9°',{x:1022,y:394,'text-anchor':'end','font-size':28,'font-weight':900,fill:'#3ddc97'},HD);
+  const no=el('g',{opacity:0});el('rect',{x:760,y:434,width:280,height:64,rx:18,fill:'#ff5d73'},no);ctext('nie eingeholt!  L = { }',900,466,26,{fill:'#fff'},no);
+  // Haus mit Schüssel (Teil 3)
+  const HS=el('g',{opacity:0,transform:'translate(0,62)'});const hcid=uid('gsh');const hcp=el('clipPath',{id:hcid},d);el('rect',{x:760,y:372,width:280,height:330,rx:20},hcp);
+  const HI=el('g',{'clip-path':`url(#${hcid})`},HS);el('rect',{x:760,y:372,width:280,height:330,fill:'#7fc8ff'},HI);const night=el('rect',{x:760,y:372,width:280,height:330,fill:'#0b1035',opacity:0},HI);
+  const hst=[0,1,2,3,4,5,6,7,8].map(i=>{const R=rng(i+900);return el('circle',{cx:770+R()*260,cy:385+R()*150,r:1.5+R()*1.5,fill:'#fff',opacity:0},HI);});
+  const sunH=el('circle',{r:22,fill:'#ffd23f'},HI),moonH=el('circle',{r:18,fill:'#f4f1dc'},HI);
+  el('rect',{x:760,y:640,width:280,height:62,fill:'#5fb350'},HI);el('rect',{x:800,y:540,width:150,height:110,fill:'#f2e3c6',stroke:'#0d1330','stroke-width':3},HI);el('path',{d:'M786,544 L875,472 L964,544Z',fill:'#c0453a',stroke:'#0d1330','stroke-width':3},HI);
+  el('rect',{x:860,y:592,width:34,height:58,fill:'#8a5427',stroke:'#0d1330','stroke-width':2.5},HI);el('rect',{x:816,y:566,width:30,height:28,fill:'#ffe9a8',stroke:'#0d1330','stroke-width':2.5},HI);el('rect',{x:906,y:566,width:30,height:28,fill:'#ffe9a8',stroke:'#0d1330','stroke-width':2.5},HI);
+  el('line',{x1:940,y1:525,x2:940,y2:490,stroke:'#5b6178','stroke-width':6},HI);const dish=el('g',{transform:'translate(940,484) rotate(-47)'},HI);el('path',{d:'M-6,-24 Q14,0 -6,24 Q-12,0 -6,-24Z',fill:'#e9edf5',stroke:'#0d1330','stroke-width':2.5},dish);
+  el('line',{x1:2,y1:0,x2:30,y2:0,stroke:'#5b6178','stroke-width':3},dish);el('rect',{x:28,y:-5,width:10,height:10,fill:'#1d2433'},dish);
+  const sat2=el('g',{transform:'translate(1010,404)'},HI);el('rect',{x:-10,y:-6,width:20,height:12,fill:'#e0b13a'},sat2);el('rect',{x:-30,y:-4,width:16,height:8,fill:'#2b5fb3'},sat2);el('rect',{x:14,y:-4,width:16,height:8,fill:'#2b5fb3'},sat2);
+  const hsig=el('line',{x1:964,y1:458,x2:1002,y2:412,stroke:'#ffd23f','stroke-width':3,'stroke-dasharray':'6 8'},HI);
+  el('rect',{x:760,y:372,width:280,height:330,rx:20,fill:'none',stroke:'#3a4468','stroke-width':4},HS);htxt('Schüssel bleibt fest',900,730,24,'#fff',HS);
+  const eqB=el('g',{opacity:0});el('rect',{x:120,y:778,width:580,height:54,rx:16,fill:'#0b0f24',stroke:'#3ddc97','stroke-width':3},eqB);const eqT=ctext('',410,805,26,{fill:'#fff'},eqB);
+  const ck=subClock();let th=0;
+  return (t,sub)=>{const u=ck(t,sub);ST.forEach(s=>op(s.e,s.b+.3*Math.sin(t*s.w+s.p)));
+    let xh;if(sub===0)xh=24*seg(u,.6,7.4);else if(sub===1)xh=24+3*u;else xh=24+3*6+2*u;
+    th=15*xh;LG.setAttribute('transform',`rotate(${-th},${CX},${CY})`);
+    const aG=(10+th)*Math.PI/180,aS=(19+th)*Math.PI/180;const rG=ER*Math.cos(51*Math.PI/180);
+    const G={x:CX+rG*Math.cos(aG),y:CY-rG*Math.sin(aG)},S={x:CX+OR*Math.cos(aS),y:CY-OR*Math.sin(aS)};
+    SAT.setAttribute('transform',`translate(${S.x},${S.y})`);SB.setAttribute('transform',`rotate(${-(19+th)})`);
+    satL.setAttribute('x',CX+(OR-46)*Math.cos(aS+.24));satL.setAttribute('y',CY-(OR-46)*Math.sin(aS+.24)+9);gerL.setAttribute('x',CX+(rG-62)*Math.cos(aG));gerL.setAttribute('y',CY-(rG-62)*Math.sin(aG)+7);
+    sig.setAttribute('x1',S.x);sig.setAttribute('y1',S.y);sig.setAttribute('x2',G.x);sig.setAttribute('y2',G.y);sig.setAttribute('stroke-dashoffset',t*40);
+    rl1.setAttribute('x1',G.x);rl1.setAttribute('y1',G.y);rl1.setAttribute('x2',CX+(OR-16)*Math.cos(aG));rl1.setAttribute('y2',CY-(OR-16)*Math.sin(aG));
+    tick.setAttribute('x1',CX+(OR-16)*Math.cos(aG));tick.setAttribute('y1',CY-(OR-16)*Math.sin(aG));tick.setAttribute('x2',CX+(OR+16)*Math.cos(aG));tick.setAttribute('y2',CY-(OR+16)*Math.sin(aG));
+    warc.setAttribute('d',`M${CX+OR*Math.cos(aG)},${CY-OR*Math.sin(aG)} A${OR},${OR} 0 0 0 ${CX+OR*Math.cos(aS-.03)},${CY-OR*Math.sin(aS-.03)}`);
+    const am=(aG+aS)/2,rw=OR+30;wl.setAttribute('x',CX+rw*Math.cos(am));wl.setAttribute('y',CY-rw*Math.sin(am)+9);op(WG,sub===0?smooth(2.5,3.2,u):1);
+    const x=Math.min(24,Math.floor(xh));hx.textContent=sub===0?`nach x = ${x} h`:'nach x Stunden';
+    hg.textContent=sub===0?`10 + 15·${x} = ${10+15*x}°`:'10 + 15·x';hs.textContent=sub===0?`19 + 15·${x} = ${19+15*x}°`:'19 + 15·x';
+    [hg,hs].forEach(e=>e.setAttribute('font-size',sub===0?22:26));op(ha,sub===1?.6+.4*Math.abs(Math.sin(t*3)):1);
+    op(no,sub===1?smooth(1.2,1.7,u):0);op(HS,sub===2?smooth(.2,.8,u):0);
+    const day=sub===2?(u*.55)%1:0;const nt=.5-.5*Math.cos((day-.25)*2*Math.PI);op(night,nt*.85);hst.forEach(s=>op(s,nt));
+    const sa=Math.PI*(day*2%1);const hdx=900-120*Math.cos(sa),hdy=560-150*Math.sin(sa);sunH.setAttribute('cx',hdx);sunH.setAttribute('cy',hdy);op(sunH,day<.5?1:0);moonH.setAttribute('cx',hdx);moonH.setAttribute('cy',hdy);op(moonH,day<.5?0:1);
+    hsig.setAttribute('stroke-dashoffset',t*30);
+    op(eqB,sub>=1?smooth(.3,.8,u):0);eqT.textContent=sub===1?'10 + 15·x = 19 + 15·x  →  10 = 19  ✗':'10 + 15·x + 9 = 19 + 15·x  →  19 = 19  ✓';eqT.setAttribute('fill',sub===1?'#ff8fa0':'#3ddc97');
+    eqB.querySelector('rect').setAttribute('stroke',sub===1?'#ff5d73':'#3ddc97');};}},
 ];
 // ---------- Typografie: Terme, Einheiten und „Antwort ②“ nicht umbrechen ----------
 function tidy(root){if(!root)return;const NB='\u00A0';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
