@@ -624,24 +624,67 @@ const SCENES=[
   const ck=subClock();return (t,sub)=>{const u=ck(t,sub);const s0=sub===0?u:99;op(rect,smooth(.3,.8,s0));op(rl,smooth(.5,1,s0));op(t1,sub===0?smooth(.8,1.2,s0)*(1-smooth(5.8,6.2,s0)):0);
     outer.forEach((o,i)=>{op(o,smooth(1.4,1.8,s0));const [E,A,B]=corners[i];const M=vmul(vadd(A,B),.5);const k=smooth(2.2+i*.8,3+i*.8,s0);o.setAttribute('transform',`rotate(${180*k} ${M.x} ${M.y})`);});
     op(t2,sub>=1?1:smooth(6,6.4,s0));};}},
-{chap:'🏄 Und was bringt uns das <span>heute</span>?',dur:9,
+{chap:'🚀 Und was bringt uns das <span>heute</span>?',subs:2,dur:[6,5,6],
  panel:`<div class="h">Und heute?</div>
-  <div class="line show">Beim <b>Kitesurfen</b> zieht ein riesiger Drachen die Surfer übers Wasser.</div>
-  <div class="line show">Die Größe eines Kites gibt man als <span class="y">Flächeninhalt</span> an, z. B. <b>9 m²</b> oder <b>12 m²</b>.</div>
-  <div class="line show"><span class="s">Bei starkem Wind nimmt man einen kleineren Kite – sonst zieht er zu stark!</span></div>`,
- enter(){const d=defs();grad(d,'ksky',[[0,'#2f7ed8'],[1,'#a9dcff']]);el('rect',{x:-200,y:-100,width:2000,height:700,fill:'url(#ksky)'});const T=clouds(svg,[[100,120,.8],[600,80,.6],[1100,150,.7]],40);
-  const sea=el('rect',{x:-200,y:540,width:2000,height:500,fill:'#1f78c8'});const waves=[0,1,2,3].map(i=>el('path',{fill:'none',stroke:'#cdefff','stroke-width':4,opacity:.7}));
-  const winds=[0,1,2,3,4].map(i=>el('path',{fill:'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round',opacity:.6}));
-  const kite_=el('g',{});el('path',{d:'M-170,30 Q0,-90 170,30 Q150,50 120,40 Q0,-30 -120,40 Q-150,50 -170,30Z',fill:'#ff5d73',stroke:'#fff','stroke-width':4},kite_);for(let k=-2;k<=2;k++)el('path',{d:`M${k*50},${-50+Math.abs(k)*16} Q${k*46},${-10+Math.abs(k)*14} ${k*44},${20+Math.abs(k)*8}`,fill:'none',stroke:'#ffd23f','stroke-width':4},kite_);
-  const lab=htxt('12 m²',0,-8,36,'#fff',kite_);const lines=el('path',{fill:'none',stroke:'#fff','stroke-width':2});
-  const surf=el('g',{});el('rect',{x:-80,y:-10,width:160,height:20,rx:10,fill:'#ffd23f',stroke:'#1d2433','stroke-width':3},surf);const fig=figure(surf,{hair:HR[1],skin:SK[1],shirt:'#1d2433',shorts:'#ff5d73',longSleeve:true,open:true});fig.at(0,-6,.8);
-  const spray=[];for(let i=0;i<10;i++)spray.push(el('circle',{r:5,fill:'#fff'}));
-  return t=>{T(t);waves.forEach((w,i)=>{let s='';for(let x=-200;x<=1800;x+=40)s+=(x===-200?'M':'L')+x+','+(570+i*70+8*Math.sin(x*.02-t*3+i));w.setAttribute('d',s);});
-    winds.forEach((w,i)=>{const x=((t*500+i*380)%2000)-300,y=130+i*80;w.setAttribute('d',`M${x},${y} q60,-20 120,0 t120,0`);});
-    const jx=420+60*Math.sin(t*.7),jump=Math.max(0,Math.sin(t*1.2-1))*120;const S=V(jx,640-jump);surf.setAttribute('transform',`translate(${S.x},${S.y}) rotate(${-8-10*Math.sin(t*1.2-1)})`);
-    fig.pose({aL:-120,aR:-130,lean:-14,lL:-10,lR:14});const K=V(jx+190+30*Math.sin(t*.9),190+20*Math.sin(t*1.3));kite_.setAttribute('transform',`translate(${K.x},${K.y}) rotate(${18+6*Math.sin(t)})`);
-    const H=V(S.x+10,S.y-160);lines.setAttribute('d',`M${H.x},${H.y} L${K.x-150},${K.y+50} M${H.x},${H.y} L${K.x+150},${K.y+70}`);
-    spray.forEach((s,i)=>{const p=(t*1.5+i/10)%1;s.setAttribute('cx',S.x-90-p*120);s.setAttribute('cy',S.y+6-60*p+80*p*p);op(s,jump<10?1-p:0);});};}},
+  <div class="line show"><b>LightSail 2</b> (2019): ein Raumschiff, das nur vom <span class="y">Sonnenlicht</span> angeschoben wird.</div>
+  <div class="line show">Vier Stangen (je 4 m) fahren aus und spannen <b>4 dreieckige Segel</b> auf – wie bei Toms Drachen!</div>
+  <div class="line" id="h1">Die Stangen sind die <b>Diagonalen</b>: je 8 m. Ein Quadrat ist ein besonderes Drachenviereck:<br>A = 8 m · 8 m : 2 = <span class="g big">32 m²</span></div>
+  <div class="line" id="h2"><span class="s">So groß wie ein <span class="y">Boxring</span>! Je größer die Segelfläche, desto stärker schiebt das Licht.</span></div>`,
+ onSub(s){$('h1').classList.toggle('show',s>=1);$('h2').classList.toggle('show',s>=2);},
+ enter(){bgRect('#070b24');const d=defs();
+  rgrad(d,'sgSun',[[0,'#fffbe6',1],[.18,'#ffe58a',.95],[.45,'#ffb347',.35],[1,'#ff9f43',0]]);
+  rgrad(d,'sgEarth',[[0,'#4fb3ff'],[.7,'#1f6fc4'],[1,'#0b3a78']]);
+  grad(d,'sgSail',[[0,'#f4f8ff'],[.5,'#b9c8e2'],[1,'#eef3fb']],'1','1');
+  const C=V(470,410),L=230,DIRS=[V(0,-1),V(1,0),V(0,1),V(-1,0)];
+  // Sonne oben links
+  const sunG=el('g',{transform:'translate(110,120)'});el('circle',{r:210,fill:'url(#sgSun)'},sunG);el('circle',{r:46,fill:'#fffbe6'},sunG);
+  const corona=el('g',{},sunG);for(let i=0;i<16;i++){const a=i*22.5;el('path',{d:'M-5,-58 L0,-84 L5,-58Z',fill:'#ffe58a',opacity:.8,transform:`rotate(${a})`},corona);}
+  // Erde unten
+  const cp=uid('erde');const cpE=el('clipPath',{id:cp},d);el('circle',{cx:470,cy:1640,r:860},cpE);
+  const earth=el('g',{});el('circle',{cx:470,cy:1640,r:878,fill:'none',stroke:'#7fd0ff','stroke-width':18,opacity:.28},earth);el('circle',{cx:470,cy:1640,r:860,fill:'url(#sgEarth)'},earth);
+  const land=el('g',{'clip-path':`url(#${cp})`},earth);const LB=el('g',{},land);
+  [[120,830,160,40],[520,815,120,30],[860,840,190,46],[1250,825,140,34],[1650,835,170,40]].forEach(([x,y,rx,ry])=>{el('ellipse',{cx:x,cy:y,rx,ry,fill:'#3fae6a',opacity:.9},LB);el('ellipse',{cx:x+30,cy:y-6,rx:rx*.45,ry:ry*.5,fill:'#58c47f'},LB);});
+  const CL=el('g',{},land);[[300,800,90],[700,792,70],[1100,806,110],[1500,798,80]].forEach(([x,y,r])=>el('ellipse',{cx:x,cy:y,rx:r,ry:10,fill:'#fff',opacity:.55},CL));
+  // Lichtstrahlen (Schritt 3)
+  const beams=[];for(let i=0;i<9;i++){const b=el('line',{stroke:'#ffe58a','stroke-width':4,'stroke-linecap':'round',opacity:0});const f=el('circle',{r:0,fill:'#fff6c4',opacity:0});beams.push({b,f,k:i});}
+  // Raumschiff
+  const ship=el('g',{});const sails=el('g',{},ship);
+  const tri=DIRS.map((u,i)=>el('path',{fill:'url(#sgSail)',stroke:'#ffffff','stroke-width':2,'stroke-linejoin':'round',opacity:.97},sails));
+  const tint=DIRS.map((u,i)=>el('path',{fill:['#ff5d73','#ffd23f','#7b5cff','#4cc9f0'][i],opacity:0},sails));
+  
+  const glareId=uid('glare');const gcp=el('clipPath',{id:glareId},d);const gpath=el('path',{},gcp);
+  const glareG=el('g',{'clip-path':`url(#${glareId})`},ship);const glare=el('rect',{x:-80,y:-400,width:70,height:900,fill:'#fff',opacity:0,transform:'rotate(25)'},glareG);
+  const booms=DIRS.map(()=>el('line',{stroke:'#4a5570','stroke-width':8,'stroke-linecap':'round'},ship));const boomsH=DIRS.map(()=>el('line',{stroke:'#c9d2e3','stroke-width':2.5,'stroke-linecap':'round'},ship));
+  const boomsY=DIRS.map(()=>el('line',{stroke:'#ffd23f','stroke-width':7,'stroke-linecap':'round',opacity:0},ship));
+  const panels=[45,135,225,315].map(a=>{const g=el('g',{},ship);el('rect',{x:-15,y:-58,width:30,height:36,rx:3,fill:'#2346a8',stroke:'#9fb6ff','stroke-width':2},g);for(let k=1;k<3;k++)el('line',{x1:-15,y1:-58+k*12,x2:15,y2:-58+k*12,stroke:'#7d95e8','stroke-width':1.2},g);return {g,a};});
+  const body=el('g',{},ship);el('rect',{x:-21,y:-21,width:42,height:42,rx:5,fill:'#9aa3b5',stroke:'#e6eaf2','stroke-width':3},body);el('rect',{x:-11,y:-11,width:22,height:22,rx:3,fill:'#5d6680'},body);el('circle',{r:4,fill:'#ffd23f'},body);
+  const l4=DIRS.map((u,i)=>{const p=vadd(vmul(u,L*.52),vmul(vperp(u),30));return htxt('4 m',p.x,p.y,28,'#fff',ship);});
+  const m8=el('g',{opacity:0},ship);measure(V(0,-L),V(0,L),'8 m','#ffd23f',m8,30,-(L+48));measure(V(-L,0),V(L,0),'8 m','#ffd23f',m8,30,-(L+44));
+  const formula=htxt('A = 8 m · 8 m : 2 = 32 m²',470,754,46,'#3ddc97');op(formula,0);
+  const push=el('g',{opacity:0});arrowLine(push,V(0,0),V(120,70),'#ffd23f',7);htxt('Das Licht schiebt',70,112,28,'#ffd23f',push);
+  const ck=subClock();
+  return (t,sub)=>{const u=ck(t,sub);const s0=sub===0?u:99,s1=sub===1?u:(sub>1?99:-1),s2=sub===2?u:-1;
+    corona.setAttribute('transform',`rotate(${t*6})`);LB.setAttribute('transform',`translate(${-((t*8)%400)},0)`);CL.setAttribute('transform',`translate(${-((t*14)%400)},0)`);
+    // Anflug + Aufklappen
+    const fly=smooth(.2,1.4,s0);const e=smooth(2.2,4.6,s0);const drift=smooth(.8,6,s2);
+    const P=vadd(vlerp(V(-90,250),C,fly),V(34*drift,18*drift));const sc=lerp(.55,1,fly),rot=-30*(1-fly)+5*drift;
+    ship.setAttribute('transform',`translate(${P.x},${P.y}) rotate(${rot}) scale(${sc})`);
+    panels.forEach(({g,a})=>{const o=smooth(1.5,2.1,s0);g.setAttribute('transform',`rotate(${a}) scale(1,${Math.max(.02,o)})`);op(g,o>0?1:0);});
+    const tip=DIRS.map(v=>vmul(v,L*e));
+    DIRS.forEach((v,i)=>{const A=tip[i],B=tip[(i+1)%4];const dd=`M0,0 L${A.x},${A.y} L${B.x},${B.y}Z`;tri[i].setAttribute('d',dd);tint[i].setAttribute('d',dd);op(tri[i],e>0.01?.97:0);
+      for(const bl of [booms[i],boomsH[i],boomsY[i]]){bl.setAttribute('x1',0);bl.setAttribute('y1',0);bl.setAttribute('x2',A.x);bl.setAttribute('y2',A.y);}op(booms[i],e>0.005?1:0);op(boomsH[i],e>0.005?1:0);
+      op(l4[i],smooth(4.7+i*.12,5.1+i*.12,s0)*(1-smooth(.3,.8,s1)));
+      // Schritt 2: Dreiecke nacheinander färben
+      op(tint[i],.6*smooth(1.2+i*.35,1.45+i*.35,s1)*(1-smooth(3.3,3.9,s1)));});
+    gpath.setAttribute('d',`M${tip[0].x},${tip[0].y} L${tip[1].x},${tip[1].y} L${tip[2].x},${tip[2].y} L${tip[3].x},${tip[3].y}Z`);
+    const gs=s2>=0?((s2*.45)%1.2):seg(4.9,5.9,s0);glare.setAttribute('x',-L-90+(2*L+180)*Math.min(1,gs));op(glare,(gs>0&&gs<1)?.35:0);
+    boomsY.forEach(b=>op(b,smooth(.2,.6,s1)*(1-smooth(2.6,3.2,s1))));
+    op(m8,smooth(.4,1,s1)*(1-smooth(.1,.7,s2)));op(formula,smooth(3.2,3.8,s1));
+    // Schritt 3: Sonnenlicht
+    beams.forEach(({b,f,k})=>{if(s2<0){op(b,0);op(f,0);return;}const ph=((s2*.8+k/9)%1);const S=V(150,160);const tgt=vadd(P,V(Math.cos(k*2.1)*L*.45*sc,Math.sin(k*1.7)*L*.45*sc));
+      const head=vlerp(S,tgt,Math.min(1,ph/.75)),tail=vlerp(S,tgt,Math.max(0,(ph-.18)/.75));b.setAttribute('x1',tail.x);b.setAttribute('y1',tail.y);b.setAttribute('x2',head.x);b.setAttribute('y2',head.y);op(b,ph<.8?.85:0);
+      const fl=ph>.72?1-(ph-.72)/.28:0;f.setAttribute('cx',tgt.x);f.setAttribute('cy',tgt.y);f.setAttribute('r',4+14*(1-fl));op(f,fl*.9);});
+    const pa=smooth(.8,1.4,s2);op(push,pa);push.setAttribute('transform',`translate(${P.x+L*.62+10*Math.sin(t*3)*pa},${P.y+L*.62+6*Math.sin(t*3)*pa})`);};}},
 ];
 // ---------- Typografie: Terme, Einheiten und „Antwort ②“ nicht umbrechen ----------
 function tidy(root){if(!root)return;const NB='\u00A0';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);

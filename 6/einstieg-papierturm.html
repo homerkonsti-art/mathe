@@ -552,8 +552,8 @@ function choco(parent,x,y,W,H,cols,rows,o){o=o||{};const g=el('g',{transform:`tr
 
 // ===== Einstieg 4.3 (Klasse 6): Dezimalzahlen und Stufenzahlen – Der Papierturm =====
 window.UNIT='';
-function copyRoom(){const R=room({wall:'#e9eef7',dots:'#d5ddeb',wx:1200,wy:100,ww:280,wh:220,frame:false,floor:720,curtain:'#4cc9f0'});
-  const cp=el('g',{transform:'translate(1250,720)'});el('rect',{x:-150,y:-260,width:300,height:260,rx:16,fill:'#dfe3ec',stroke:'#9aa6c4','stroke-width':4},cp);el('rect',{x:-150,y:-300,width:300,height:50,rx:10,fill:'#c9d2e3',stroke:'#9aa6c4','stroke-width':4},cp);
+function copyRoom(q){const R=room({wall:'#e9eef7',dots:'#d5ddeb',wx:1200,wy:100,ww:280,wh:220,frame:false,floor:720,curtain:'#4cc9f0',window:!q});
+  const cp=el('g',{transform:'translate(1250,720)',opacity:q?0:1});el('rect',{x:-150,y:-260,width:300,height:260,rx:16,fill:'#dfe3ec',stroke:'#9aa6c4','stroke-width':4},cp);el('rect',{x:-150,y:-300,width:300,height:50,rx:10,fill:'#c9d2e3',stroke:'#9aa6c4','stroke-width':4},cp);
   el('rect',{x:-110,y:-200,width:220,height:30,rx:6,fill:'#fff',stroke:'#9aa6c4','stroke-width':3},cp);el('rect',{x:60,y:-290,width:70,height:26,rx:6,fill:'#1d2433'},cp);const led=el('circle',{cx:40,cy:-278,r:6,fill:'#3ddc97'},cp);
   txt('KOPIERER',{x:0,y:-90,'text-anchor':'middle','font-size':26,'font-weight':900,fill:'#5b6178'},cp);return t=>{R(t);op(led,(t*2)%1<.5?1:.3);};}
 function stack(parent,x,y,w,h,n){const g=el('g',{},parent);el('rect',{x:x-w/2,y:y-h,width:w,height:h,fill:'#fff',stroke:'#c9d2e3','stroke-width':2},g);
@@ -606,7 +606,7 @@ const SCENES=[
     kid.pose({aL:-20,aR:t>6.5?-150:-40+10*Math.sin(t*3),hd:4*Math.sin(t)});};}},
 {chap:'🤔 Die <span>Frage</span> der Stunde',dur:1,
  card:`<h2>Die Frage der Stunde</h2><div class="q">Wie hoch wäre ein Stapel aus <span style="color:#e0457b">1&nbsp;000&nbsp;000&nbsp;Blatt</span>?</div><div class="bonus">📄 1 Blatt ≈ 0,1 mm dick</div>`+voteHTML(['etwa 1 m','etwa 10 m','etwa 100 m','etwa 1 km']),
- enter(){const C=copyRoom();table(80,700,560,'#b5793f');stack(svg,390,570,220,160,1000);htxt('1000 Blatt = 10 cm',390,350,34,'#1d2433',svg,{stroke:'#fff'});bindVotes(['1','2','3','4']);return t=>C(t);}},
+ enter(){const C=copyRoom(true);table(80,700,560,'#b5793f');stack(svg,390,570,220,160,1000);htxt('1000 Blatt = 10 cm',390,350,34,'#1d2433',svg,{stroke:'#fff'});bindVotes(['1','2','3','4']);return t=>C(t);}},
 {chap:'💡 <span>Auflösung</span>',locked:true,subs:2,dur:[3,5,1],
  panel:`<div class="h">Auflösung</div>
   <div class="line show">0,1 mm · 1 000 000 = <b>100 000 mm</b><br>Beim Multiplizieren mit 1 000 000 rutscht das Komma <span class="y">6 Stellen nach rechts</span>.</div>

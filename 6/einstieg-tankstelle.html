@@ -566,12 +566,12 @@ function car(x,y,col){const g=el('g',{transform:`translate(${x},${y})`});el('pat
   [-140,150].forEach(cx=>{el('circle',{cx,cy:-30,r:46,fill:'#1d2433'},g);el('circle',{cx,cy:-30,r:22,fill:'#c9d2e3'},g);});el('rect',{x:-70,y:-110,width:30,height:8,rx:4,fill:'#1d2433'},g);return g;}
 function station(){const ticks=[];sky([[0,'#2b2a6b'],[.6,'#ff8a5b'],[1,'#ffcf8a']]);ticks.push(clouds(svg,[[60,120,.6],[900,80,.5]],10));
   const R=rng(5);for(let i=0;i<18;i++){const x=-180+i*110,h=120+R()*200;el('rect',{x,y:520-h,width:100,height:h,fill:'#3a2f5e',opacity:.8});}
-  el('rect',{x:-200,y:520,width:2000,height:600,fill:'#5b6178'});for(let i=0;i<20;i++)el('rect',{x:-200+i*120,y:830,width:70,height:10,fill:'#fff',opacity:.6});
+  el('rect',{x:-200,y:520,width:2000,height:600,fill:'#5b6178'});el('rect',{x:-200,y:520,width:2000,height:52,fill:'#4a4f66'});for(let i=0;i<24;i++)el('rect',{x:-200+i*90,y:544,width:44,height:5,fill:'#fff',opacity:.5});
   // Dach
   el('rect',{x:280,y:150,width:1100,height:70,fill:'#e53950'});el('rect',{x:280,y:220,width:1100,height:14,fill:'#fff'});for(let i=0;i<6;i++)el('rect',{x:330+i*180,y:234,width:90,height:8,rx:4,fill:'#fff6c4'});
   [380,1280].forEach(x=>el('rect',{x:x-14,y:234,width:28,height:440,fill:'#c9d2e3'}));
   const traffic=el('g',{});const cars=[0,1,2].map(i=>{const c=car(0,0,['#ffd23f','#b388ff','#3ddc97'][i]);traffic.appendChild(c);return c;});
-  ticks.push(t=>cars.forEach((c,i)=>{const x=((t*260+i*700)%2400)-400;c.setAttribute('transform',`translate(${x},${880}) scale(.55)`);}));
+  ticks.push(t=>cars.forEach((c,i)=>{const x=((t*260+i*700)%2400)-400;c.setAttribute('transform',`translate(${x},${560}) scale(.32)`);}));
   return t=>ticks.forEach(f=>f(t));}
 
 // ---------- Zusatz-Helfer für die neuen Einstiege 1.1–1.4 ----------
@@ -616,7 +616,7 @@ function probe(parent){const g=el('g',{},parent);el('rect',{x:-70,y:-5,width:140
 
 const SCENES=[
 {chap:'⛽ Die <span>Tankstelle</span>',dur:8,cap:'Herr Paunovic tankt. An Tankstellen stehen Preise mit einer kleinen <b>9</b> am Ende: <b>1,789 €</b> pro Liter. Aber Münzen für Zehntel-Cent gibt es gar nicht!',
- enter(){const S=station();const sg=priceSign(1270,360,.95);const P=pump(1010,700);const C=car(560,720,'#4cc9f0');const dad=figure(svg,Object.assign({shirt:'#ff9f43',longPants:true,shorts:'#2b3350',longSleeve:true},PAUNO));dad.at(800,720,1.5);
+ enter(){const S=station();const sg=priceSign(1270,360,.95);const P=pump(1010,665);const C=car(560,640,'#4cc9f0');const dad=figure(svg,Object.assign({shirt:'#ff9f43',longPants:true,shorts:'#2b3350',longSleeve:true},PAUNO));dad.at(820,670,1.45);
   return t=>{S(t);const p=smooth(.6,7,t);const L=23.47*p;P.l.textContent=L.toFixed(2).replace('.',',')+' l';P.e.textContent=(L*1.789).toFixed(2).replace('.',',')+' €';
     dad.pose({aL:10,aR:-45,hd:3*Math.sin(t)});sg.setAttribute('transform',`translate(1270,360) scale(${.95+.03*Math.sin(t*2)})`);};}},
 {chap:'🤔 Die <span>Frage</span> der Stunde',dur:1,

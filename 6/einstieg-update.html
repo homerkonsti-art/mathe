@@ -552,12 +552,12 @@ function choco(parent,x,y,W,H,cols,rows,o){o=o||{};const g=el('g',{transform:`tr
 
 // ===== Einstieg 9.6 (Klasse 6): Grundwert berechnen – Das Update =====
 window.UNIT='';
-function gameRoom(){const T=[];bgRect('#1a1433');for(let i=0;i<14;i++)el('rect',{x:-200+i*140,y:-100,width:136,height:740,fill:i%2?'#1d1738':'#1a1433'});
+function gameRoom(px){const T=[];bgRect('#1a1433');for(let i=0;i<14;i++)el('rect',{x:-200+i*140,y:-100,width:136,height:740,fill:i%2?'#1d1738':'#1a1433'});
   const led=el('rect',{x:-200,y:40,width:2000,height:10,fill:'#ff3df2'});const led2=el('rect',{x:-200,y:40,width:2000,height:40,fill:'#ff3df2',opacity:.15});
   T.push(t=>{const h=(t*60)%360;led.setAttribute('fill',`hsl(${h},90%,60%)`);led2.setAttribute('fill',`hsl(${h},90%,60%)`);});
   el('rect',{x:-200,y:640,width:2000,height:400,fill:'#2d2650'});
   // Poster
-  const po=el('g',{transform:'translate(1230,150) rotate(4)'});el('rect',{x:-90,y:-70,width:180,height:140,rx:8,fill:'#3ddc97'},po);ctext('LEVEL UP',0,-10,26,{fill:'#1d2433'},po);ctext('⭐⭐⭐',0,30,24,{},po);
+  if(px){const po=el('g',{transform:`translate(${px},170) rotate(-4)`});el('rect',{x:-90,y:-70,width:180,height:140,rx:8,fill:'#3ddc97'},po);ctext('LEVEL UP',0,-10,26,{fill:'#1d2433'},po);ctext('⭐⭐⭐',0,30,24,{},po);}
   return t=>T.forEach(f=>f(t));}
 function tv(parent,x,y){const g=el('g',{transform:`translate(${x},${y})`},parent);el('rect',{x:-330,y:-200,width:660,height:400,rx:20,fill:'#0b0b14',stroke:'#2b2f42','stroke-width':10},g);
   const scr=el('rect',{x:-310,y:-180,width:620,height:360,rx:10,fill:'#101a3a'},g);el('rect',{x:-40,y:200,width:80,height:60,fill:'#2b2f42'},g);el('rect',{x:-140,y:256,width:280,height:16,rx:8,fill:'#2b2f42'},g);return g;}
@@ -607,21 +607,21 @@ function sprinter(parent,col,skin){const g=el('g',{},parent);const L=(w,c)=>el('
 // ===== Einstieg 9.6 (Klasse 6): Aufhänger „Das Update“ bleibt; neue Heute-Folie (Faustregel: mit 2 Jahren halb so groß) =====
 const SCENES=[
 {chap:'⬇️ Das <span>Update</span>',dur:9,cap:'Dein Lieblingsspiel lädt ein Update. Nach ein paar Minuten zeigt die Konsole: <b>35 %</b> – <b>2,1 GB</b> geladen.',
- enter(){const R=gameRoom();const TV=tv(svg,620,270);
+ enter(){const R=gameRoom(330);const TV=tv(svg,1000,270);
   const logo=el('g',{},TV);ctext('🏰 CASTLE QUEST',0,-110,40,{fill:'#ffd23f'},logo);txt('Update wird geladen …',{x:-270,y:-30,'font-size':24,'font-weight':800,fill:'#cfd7ff'},TV);
   el('rect',{x:-270,y:0,width:540,height:40,rx:20,fill:'#2a3366'},TV);const bar=el('rect',{x:-270,y:0,width:0,height:40,rx:20,fill:'#3ddc97'},TV);const shine=el('rect',{x:-270,y:4,width:60,height:12,rx:6,fill:'#fff',opacity:.4},TV);
   const pct=txt('',{x:-270,y:90,'font-size':40,'font-weight':900,fill:'#fff','font-family':'ui-monospace,Menlo,Consolas,monospace'},TV);const gb=txt('',{x:270,y:90,'text-anchor':'end','font-size':40,'font-weight':900,fill:'#4cc9f0','font-family':'ui-monospace,Menlo,Consolas,monospace'},TV);
   const tip=txt('',{x:0,y:150,'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#9aa6d1'},TV);
-  const sofa=el('g',{transform:'translate(620,760)'});el('rect',{x:-300,y:-120,width:600,height:150,rx:40,fill:'#7b5cff'},sofa);el('rect',{x:-330,y:-160,width:80,height:190,rx:30,fill:'#6a4bd8'},sofa);el('rect',{x:250,y:-160,width:80,height:190,rx:30,fill:'#6a4bd8'},sofa);
-  const kid=figure(svg,{view:'back',hairStyle:'curly',hair:HR[0],skin:SK[2],shirt:'#ff6b9d',noShadow:true});kid.at(560,800,1.2);const cat=el('g',{transform:'translate(800,660)'});el('ellipse',{cx:0,cy:0,rx:50,ry:28,fill:'#ff9f43'},cat);el('circle',{cx:44,cy:-14,r:22,fill:'#ff9f43'},cat);el('path',{d:'M30,-30 l6,-16 l8,14 M50,-32 l8,-14 l4,16',fill:'#ff9f43'},cat);
-  const z=htxt('',860,600,30,'#cfd7ff');
+  const sofa=el('g',{transform:'translate(1060,750)'});el('rect',{x:-250,y:-120,width:500,height:150,rx:40,fill:'#7b5cff'},sofa);el('rect',{x:-280,y:-160,width:80,height:190,rx:30,fill:'#6a4bd8'},sofa);el('rect',{x:200,y:-160,width:80,height:190,rx:30,fill:'#6a4bd8'},sofa);
+  const kid=figure(svg,{view:'back',hairStyle:'curly',hair:HR[0],skin:SK[2],shirt:'#ff6b9d',noShadow:true});kid.at(990,790,1.2);const cat=el('g',{transform:'translate(1180,650)'});el('ellipse',{cx:0,cy:0,rx:50,ry:28,fill:'#ff9f43'},cat);el('circle',{cx:44,cy:-14,r:22,fill:'#ff9f43'},cat);el('path',{d:'M30,-30 l6,-16 l8,14 M50,-32 l8,-14 l4,16',fill:'#ff9f43'},cat);
+  const z=htxt('',1240,590,30,'#cfd7ff');
   return t=>{R(t);const p=.35*smooth(.6,6,t);bar.setAttribute('width',540*p);shine.setAttribute('x',-270+((t*200)%Math.max(60,540*p)));op(shine,p>.05?1:0);
     pct.textContent=Math.round(p*100)+' %';gb.textContent=fmtGB(6*p);tip.textContent=t>6.4?'Restzeit: ??? – Wie groß ist das ganze Update?':'';
     kid.pose({aL:-60+5*Math.sin(t*9),aR:-60+5*Math.cos(t*9),hd:t>6.4?10*Math.sin(t*2):0});z.textContent='z'.repeat(1+Math.floor(t*2)%3);};}},
 {chap:'🤔 Die <span>Frage</span> der Stunde',dur:1,
  card:`<h2>Die Frage der Stunde</h2><div class="q">Wie groß ist das <span style="color:#7b5cff">ganze Update</span>?</div>
   <div class="bonus">⬇️ Die Konsole zeigt: <b>35 %</b> – <b>2,1 GB</b> sind schon geladen.</div>`+GUESSHTML('z. B. 10'),
- enter(){const R=gameRoom();const TV=tv(svg,460,330);ctext('🏰 CASTLE QUEST',0,-110,40,{fill:'#ffd23f'},TV);el('rect',{x:-270,y:0,width:540,height:40,rx:20,fill:'#2a3366'},TV);el('rect',{x:-270,y:0,width:540*.35,height:40,rx:20,fill:'#3ddc97'},TV);
+ enter(){const R=gameRoom(0);const TV=tv(svg,460,330);ctext('🏰 CASTLE QUEST',0,-110,40,{fill:'#ffd23f'},TV);el('rect',{x:-270,y:0,width:540,height:40,rx:20,fill:'#2a3366'},TV);el('rect',{x:-270,y:0,width:540*.35,height:40,rx:20,fill:'#3ddc97'},TV);
   txt('35 %',{x:-270,y:90,'font-size':40,'font-weight':900,fill:'#fff'},TV);txt('2,1 GB',{x:270,y:90,'text-anchor':'end','font-size':40,'font-weight':900,fill:'#4cc9f0'},TV);const q=ctext('100 % = ? GB',0,150,30,{fill:'#ffd23f'},TV);return t=>R(t);}},
 {chap:'💡 <span>Auflösung</span>',locked:true,subs:2,dur:[5.5,5,1],
  panel:`<div class="h">Auflösung</div>

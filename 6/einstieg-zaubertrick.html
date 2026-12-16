@@ -616,7 +616,7 @@ const SCENES=[
   const cross=el('path',{d:'',stroke:'#ff5d73','stroke-width':8,'stroke-linecap':'round',fill:'none'});
   const ck=subClock();return (t,sub)=>{const u=ck(t,sub);const s0=sub===0?u:99;
     // Zeile r erscheint bei 0.4 + r*1.3 und wird lebendig aus der Zeile darüber gebaut
-    rowsG.forEach((g,r)=>{const a=smooth(.4+r*1.3,.9+r*1.3,s0);op(g,a);g.setAttribute('transform',`translate(${(1-a)*-40},${RY(r)-(1-a)*60})`);op(LB[r],a*(sub>=1?1-smooth(.2+r*.35,.5+r*.35,u):1));});
+    rowsG.forEach((g,r)=>{const a=smooth(.4+r*1.3,.9+r*1.3,s0);op(g,a);g.setAttribute('transform',`translate(${(1-a)*-40},${RY(r)-(1-a)*60})`);op(LB[r],a*(sub>=1?1-smooth(.2+r*.35,.5+r*.35,sub===1?u:9):1));});
     // Animierte Elemente in der aktuellen Zeile: Münzen fliegen herein (Zeile 2), Hälfte fliegt weg (Zeile 3), Paket verschwindet (Zeile 4)
     const k=Math.floor((s0-.4)/1.3);const loc=(s0-.4)-k*1.3;
     B.forEach(b=>op(b,0));C.forEach(c=>op(c,0));

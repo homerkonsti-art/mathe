@@ -565,9 +565,9 @@ function calc(parent,x,y,s){const g=el('g',{transform:`translate(${x},${y}) scal
   return {g,d,K,keys};}
 const SCENES=[
 {chap:'💶 10 € für <span>drei</span>',dur:8,cap:'Lena, Ali und Sophie finden zusammen 10 € und wollen sie <b>gerecht teilen</b>. Ali tippt in den Taschenrechner: <b>10 : 3</b>',
- enter(){const P=park();const kids=[[220,{hairStyle:'pony',hair:'#b5651d',skin:SK[0],shirt:'#ff6b9d'}],[420,{hairStyle:'curly',hair:HR[1],skin:SK[2],shirt:'#3ddc97'}],[620,{hairStyle:'long',hair:HR[3],skin:SK[3],shirt:'#4cc9f0'}]].map(([x,o])=>{const f=figure(svg,Object.assign({open:true,longPants:true,shorts:'#3a405e'},o));f.at(x,860,1.6);return f;});
+ enter(){const P=park();const kids=[[230,{hairStyle:'pony',hair:'#b5651d',skin:SK[0],shirt:'#ff6b9d'}],[400,{hairStyle:'curly',hair:HR[1],skin:SK[2],shirt:'#3ddc97'}],[570,{hairStyle:'long',hair:HR[3],skin:SK[3],shirt:'#4cc9f0'}]].map(([x,o])=>{const f=figure(svg,Object.assign({open:true,longPants:true,shorts:'#3a405e'},o));f.at(x,655,1.25);return f;});
   const N=note10(svg);const C=calc(svg,1000,430,1);const seq=['1','0',':','3','='];
-  return t=>{P(t);const fl=smooth(.2,1.6,t);N.setAttribute('transform',`translate(${lerp(300,420,fl)+30*Math.sin(t*3)*(1-fl)},${lerp(140,520,fl)}) rotate(${(1-fl)*40*Math.sin(t*4)})`);
+  return t=>{P(t);const fl=smooth(.2,1.6,t);N.setAttribute('transform',`translate(${lerp(300,400,fl)+30*Math.sin(t*3)*(1-fl)},${lerp(140,440,fl)}) rotate(${(1-fl)*40*Math.sin(t*4)})`);
     const k=Math.floor(Math.max(0,t-2.2)/.5);C.K.forEach((b,i)=>b.setAttribute('fill',C.keys[i]===seq[Math.min(k,4)]&&t>2.2&&k<5?'#ffd23f':(i%4===3?'#ff9f43':'#5b6178')));
     C.d.textContent=k<1?'':k<2?'1':k<3?'10':k<4?'10:':k<5?'10:3':'3,33333333';
     if(k>=5){const sh=Math.floor((t-4.7)*6)%2;C.d.setAttribute('fill',sh?'#1d2433':'#4a5370');}
